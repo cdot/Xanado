@@ -747,12 +747,21 @@ const CommandsMixin = superclass => class extends superclass {
    */
   allow(player, word) {
     word = word.toUpperCase();
-    this.promiseDictionary()
-    .then(dict => {
-      if (dict.addWord(word)) {
-        this.notifyAll(
-          Game.Notify.MESSAGE, {
-            sender: /*i18n*/"Advisor",
+
+    // Issue #217: filter proposed word against tile set
+    this.promiseEdition()
+    .then(edo => {
+      console.log(edo);
+      const allowed = edo.alphabet.join("");
+      word = word.split("").filter(c => allowed.includes(c)).join("");
+      console.log(`Word is now ${word}`);
+
+      this.promiseDictionary()
+      .then(dict => {
+        if (dict.addWord(word)) {
+          this.notifyAll(
+            Game.Notify.MESSAGE, {
+              sender: /*i18n*/"Advisor",
               text:
               /*i18n*/"log-word-added",
               args: [
@@ -769,64 +778,64 @@ const CommandsMixin = superclass => class extends superclass {
             });
         }
       });
+    });
+  }
+
+  /**
+   * Dispatcher for commands coming from the UI.
+   * @instance
+   * @memberof game/Commands
+   * @param {number} command the command (constant in `Commands`)
+   * @param {Player} player the player issuing the command
+   * @param {Object} args arguments to the command
+   */
+  dispatchCommand(command, player, args) {
+    /* c8 ignore next 3 */
+    if (this._debug)
+      this._debug("COMMAND", typeof command, "player", player.name,
+                  "game", this.key);
+
+    // c8 can ignore next because it's just routing
+    /* c8 ignore start */
+    switch (parseInt(command)) {
+
+    case Commands.CHALLENGE:
+      return this.challenge(
+        player, this.getPlayerWithKey(args.challengedKey));
+
+    case Commands.CONFIRM_GAME_OVER:
+      return this.confirmGameOver(player, Game.State.GAME_OVER);
+
+    case Commands.PASS:
+      return this.pass(player, Turn.Type.PASSED);
+
+    case Commands.PAUSE:
+      return this.pause(player);
+
+    case Commands.PLAY:
+      return this.play(player, args);
+
+    case Commands.REDO:
+      return this.redo(args);
+
+    case Commands.SWAP:
+      return this.swap(player, args);
+
+    case Commands.TAKE_BACK:
+      return this.takeBack(player, Turn.Type.TOOK_BACK);
+
+    case Commands.UNDO:
+      this.undo(this.popTurn());
+      break;
+
+    case Commands.UNPAUSE:
+      return this.unpause(player);
+
+    default:
+      return assert.fail(`unrecognized command: ${command}`);
     }
-
-    /**
-     * Dispatcher for commands coming from the UI.
-     * @instance
-     * @memberof game/Commands
-     * @param {number} command the command (constant in `Commands`)
-     * @param {Player} player the player issuing the command
-     * @param {Object} args arguments to the command
-     */
-    dispatchCommand(command, player, args) {
-      /* c8 ignore next 3 */
-      if (this._debug)
-        this._debug("COMMAND", typeof command, "player", player.name,
-                    "game", this.key);
-
-      // c8 can ignore next because it's just routing
-      /* c8 ignore start */
-      switch (parseInt(command)) {
-
-        case Commands.CHALLENGE:
-          return this.challenge(
-            player, this.getPlayerWithKey(args.challengedKey));
-
-        case Commands.CONFIRM_GAME_OVER:
-        return this.confirmGameOver(player, Game.State.GAME_OVER);
-
-        case Commands.PASS:
-          return this.pass(player, Turn.Type.PASSED);
-
-        case Commands.PAUSE:
-          return this.pause(player);
-
-        case Commands.PLAY:
-          return this.play(player, args);
-
-        case Commands.REDO:
-          return this.redo(args);
-
-        case Commands.SWAP:
-          return this.swap(player, args);
-
-        case Commands.TAKE_BACK:
-          return this.takeBack(player, Turn.Type.TOOK_BACK);
-
-        case Commands.UNDO:
-          this.undo(this.popTurn());
-          break;
-
-        case Commands.UNPAUSE:
-          return this.unpause(player);
-
-        default:
-          return assert.fail(`unrecognized command: ${command}`);
-      }
-      /* c8 ignore stop */
-    }
-  };
+    /* c8 ignore stop */
+  }
+};
 
 export { CommandsMixin }
-
