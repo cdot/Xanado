@@ -751,10 +751,8 @@ const CommandsMixin = superclass => class extends superclass {
     // Issue #217: filter proposed word against tile set
     this.promiseEdition()
     .then(edo => {
-      console.log(edo);
       const allowed = edo.alphabet.join("");
       word = word.split("").filter(c => allowed.includes(c)).join("");
-      console.log(`Word is now ${word}`);
 
       this.promiseDictionary()
       .then(dict => {
