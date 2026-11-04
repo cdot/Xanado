@@ -11,8 +11,11 @@
 /* global jQuery */
 /* global $ */
 /* global DOM */
+/* global globalThis */
+/* global CSS */
 
 import chai from "chai";
+import cssEscape from "css.escape";
 import { CBOR } from "../src/game/CBOR.js";
 
 const assert = chai.assert;
@@ -91,6 +94,10 @@ function setup$(url, html) {
     url = `${import.meta.url}/../html/test.html`;
 
   if (global.$) {
+    // This disappeared from JSDOM
+    globalThis.CSS ??= {};
+    globalThis.CSS.escape = cssEscape;
+
     // jQuery is already defined, can't reset the DOM because
     // import() won't re-run side-effecting dependencies such as
     // jquery so have to re-use the existing document. WARNING:
@@ -122,20 +129,20 @@ function setup$(url, html) {
     const jquery = mods[1].default;
 
     // Monitor resource loading - debug - lets us track
-    // CSS etc loading
-    class CustomResourceLoader extends jsdom.ResourceLoader {
-      fetch(url, options) {
-        url = url.replace("/test/", "/");
-        //console.debug("FETCHING", url);
-        return super.fetch(url, options)
-        .then(buff => {
-          //console.debug("LOADED", url);
-          return buff;
-        });
-      }
-    }
+    // CSS etc loading. Not working any more in latest jsdom.
+    //class CustomResourceLoader extends jsdom.ResourceLoader {
+    //  fetch(url, options) {
+    //    url = url.replace("/test/", "/");
+    //    //console.debug("FETCHING", url);
+    //    return super.fetch(url, options)
+    //    .then(buff => {
+    //      //console.debug("LOADED", url);
+    //      return buff;
+    //    });
+    //  }
+    //}
     const opts = {
-      resources: new CustomResourceLoader(), // debug
+    //  resources: new CustomResourceLoader(), // debug
       url: url
     };
     const JSDOM = jsdom.JSDOM;
