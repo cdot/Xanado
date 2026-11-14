@@ -1,13 +1,12 @@
-/*Copyright (C) 2019-2022 The Xanado Project https://github.com/cdot/Xanado
+/*Copyright (C) 2019-2026 The Xanado Project https://github.com/cdot/Xanado
   License MIT. See README.md at the root of this distribution for full copyright
   and license information. Author Crawford Currie http://c-dot.co.uk*/
 
 /* global assert */
 
-//import { Database } from "../common/Database.js";
+import { Database } from "../common/Database.js";
 import { promises as Fs } from "fs";
 import path from "path";
-import lock from "proper-lockfile";
 
 /**
  * Simple file database implementing {@linkcode Database} for use
@@ -15,75 +14,178 @@ import lock from "proper-lockfile";
  * the key.
  * @implements Database
  */
-class FileDatabase /* extends Database */ {
+
+import Path from "node:path";
+import { randomUUID } from "node:crypto";
+
+const MAGIC = Buffer.from("XANADO-DB-1\n");
+
+/**
+ * Database implementation that stores each entry in a separate file.
+ *
+ * @extends Database
+ */
+class FileDatabase extends Database {
 
   /**
-   * @param {object} options implementation-specific options
-   * @param {string} options.dir name of a pre-existing
-   * directory to store games in, relative to ServerPlatform.absolutePath
-   * @param {string} options.ext will be used as the extension on file names
-   * (without the leading .)
+   * @param {string} directory directory in which to store database files
    */
-  constructor(options) {
-    this.directory = options.dir;
-    this.ext = options.ext || ".db";
-    this.re = new RegExp(`\\.${this.ext}$`);
+  constructor(directory) {
+    super();
+
+    if (typeof directory !== "string" || !directory)
+      throw new Error("A database directory must be specified");
+
+    this.directory = Path.resolve(directory);
+    this.ready = Fs.mkdir(this.directory, { recursive: true });
   }
 
-  /** See {@linkcode Database#keys|Database.keys} for documentation */
+  /**
+   * Get the filename for a key.
+   *
+   * @param {string} key database key
+   * @return {string} filename
+   * @private
+   */
+  filename(key) {
+    return this.ready
+    .then(() => this.checkKey(key))
+    .then(() =>Path.join(this.directory, key));
+  }
+
+  /** Implementation of common/Database */
   keys() {
-    return Fs.readdir(this.directory)
-    .then(list =>
-          list.filter(f => this.re.test(f))
-          .map(fn => fn.replace(this.re, "")));
+    return this.ready
+    .then(() => Fs.readdir(this.directory, {
+      withFileTypes: true
+    }))
+    .then(entries => entries
+          .filter(entry => entry.isFile())
+          .map(entry => entry.name)
+          .filter(key => /^[-_A-Za-z0-9][-._A-Za-z0-9]*$/.test(key))
+          .sort());
   }
 
-  /** See {@linkcode Database#set|Database.set} for documentation */
+  /** Implementation of common/Database */
   set(key, data) {
-    assert(!/^\./.test(key));
-    const fn = path.join(this.directory, `${key}.${this.ext}`);
-    //console.log("Writing", fn);
-    return Fs.access(fn)
-    .then(() => { // file exists
-      return lock.lock(fn)
-      .then(release => Fs.writeFile(fn, data)
-            .then(() => release()));
-    })
-    .catch(() => Fs.writeFile(fn, data)); // file does not exist
-  }
+    if (data === null || data === undefined)
+      throw new Error("Database values cannot be null or undefined");
 
-  /** See {@linkcode Database#get|Database.get} for documentation */
-  get(key) {
-    const fn = path.join(this.directory, `${key}.${this.ext}`);
+    let type;
+    let payload;
 
-    return lock.lock(fn)
-    .catch(e => {
-      console.error("LOCK FAILURE", key, e);
-      return Promise.resolve();
-    })
-    .then(release => {
-      return Fs.readFile(fn)
-      .then(data => {
-        if (typeof release === "function") {
-          release();
-          release = undefined;
-        }
-        return data;
-      })
-      .catch(e => {
-        if (typeof release === "function")
-          release();
-        throw e;
-      });
+    if (typeof data === "string") {
+      type = "string";
+      payload = Buffer.from(data, "utf8");
+    }
+    /* out of spec
+    else if (Buffer.isBuffer(data)) {
+      type = "Buffer";
+      payload = Buffer.from(data);
+    }*/
+    else if (ArrayBuffer.isView(data) &&
+             !(data instanceof DataView)) {
+      type = data.constructor.name;
+      payload = Buffer.from(
+        data.buffer,
+        data.byteOffset,
+        data.byteLength
+      );
+      payload = Buffer.from(payload);
+    }
+    else {
+      throw new TypeError("Unsupported database value type");
+    }
+
+    const header = Buffer.from(`${type}\n`);
+    const contents = Buffer.concat([MAGIC, header, payload]);
+
+    // Write to a temporary file in the same directory, then atomically
+    // rename it over the destination.
+    return this.filename(key)
+    .then(filename => {
+      const temporary = Path.join(
+        this.directory, `.tmp-${randomUUID()}`
+      );
+
+      return Fs.writeFile(temporary, contents)
+      .then(() => Fs.rename(temporary, filename));
     });
   }
 
-  /** See {@linkcode Database#rm|Database.rm} for documentation */
+  /** Implementation of common/Database */
+  get(key) {
+    return this.filename(key)
+    .then(filename => Fs.readFile(filename))
+    .then(contents => {
+      if (!contents.subarray(0, MAGIC.length).equals(MAGIC)) {
+        // Compatibility; not a marked file, read as plain text
+        return contents;
+      }
+
+      const headerStart = MAGIC.length;
+      const headerEnd = contents.indexOf(10, headerStart);
+
+      if (headerEnd < 0)
+        throw new Error(`Invalid database file header: ${key}`);
+
+      const type = contents.toString(
+        "utf8",
+        headerStart,
+        headerEnd
+      );
+
+      const payload = contents.subarray(headerEnd + 1);
+
+      if (type === "string")
+        return payload.toString("utf8");
+
+      /* out of spec
+          if (type === "Buffer")
+          return payload;
+      */
+
+      // Only allow known built-in TypedArray constructors.
+      const constructors = {
+        Int8Array,
+        Uint8Array,
+        Uint8ClampedArray,
+        Int16Array,
+        Uint16Array,
+        Int32Array,
+        Uint32Array,
+        Float32Array,
+        Float64Array
+      };
+
+      const Constructor = constructors[type];
+
+      if (!Constructor)
+        throw new Error(`Unknown database value type: ${type}`);
+
+      if (payload.byteLength % Constructor.BYTES_PER_ELEMENT)
+        throw new Error(`Invalid typed array data: ${key}`);
+
+      // Copy into an appropriately aligned ArrayBuffer.
+      const buffer = Uint8Array.from(payload);
+
+      return new Constructor(buffer.buffer);
+    })
+    .catch(ne => {
+      if (ne.code === "ENOENT")
+        return undefined;
+      throw ne;
+    })
+;
+  }
+
+  /** Implementation of common/Database */
   rm(key) {
-    return Fs.unlink(path.join(this.directory, `${key}.${this.ext}`));
+    return this.filename(key)
+    .then(filename => Fs.unlink(filename))
+    .catch (error => undefined)
+    .then(() => undefined);
   }
 }
 
-export { FileDatabase }
-
-
+export { FileDatabase };

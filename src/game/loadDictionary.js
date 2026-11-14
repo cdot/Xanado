@@ -9,7 +9,10 @@ const cache = {};
 /** @module */
 
 /**
- * Load dictionaries and optional .white in a platform indepedent way
+ * Load dictionaries and optional .white in a platform independant way.
+ * loadDictionary is invoked from Game, which is used on both the browser
+ * (including web workers) and server sides though I think the dictionary is
+ * only loaded on the browser side.
  */
 
 /**
@@ -55,6 +58,7 @@ function loadDictionary(name) {
     console.debug("Failed to read", fp, e);
   })
   .then(() => {
+    // load co-dictionary whitelist
     path.ext = ".white";
     const wp = Platform.formatPath(path);
     return Platform.getText(wp)
@@ -66,7 +70,7 @@ function loadDictionary(name) {
             .toUpperCase()
             .split(/\r?\n/)
             .map(w => w.replace(/\s.*$/, ""))
-            .filter(line => line.length > 0)
+            .filter(word => word.length > 0)
             .sort();
       words.forEach(w => dict._addWord(w));
       //console.debug("Added", added, "whitelisted words");
@@ -75,6 +79,24 @@ function loadDictionary(name) {
       // Mostly harmless, whitelist load failed, relying on .dict
       console.debug("Failed to read", wp, e);
     });
+  })
+  .then(() => {
+    // Load persistent whitelist, if the Platform supports PersistentText
+    // Currently only BrowserPlatform and WorkerPlatform do.
+    if (typeof Platform.getPersistentText !== "function") {
+      console.debug("Platform doesn't support getPersistentText");
+      return undefined;
+    }
+    else {
+      return Platform.getPersistentText(`${name}.white`)
+      .then(text => {
+        console.debug(`Adding ${text} from persistent ${name}.white on ${Platform.name}`);
+        const words = text.split(",")
+              .filter(word => word && word.length > 0);
+        words.forEach(w => dict._addWord(w));
+      })
+      .catch(e => {});
+    }
   })
   .then(() => {
     if (dict) {

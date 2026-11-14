@@ -1,8 +1,8 @@
 /* See README.md at the root of this distribution for copyright and
    license information */
 /* eslint-env mocha, node */
-
-/* global Platform */
+/* global before, after, beforeEach, afterEach, describe, it */
+/* global Platform, DOM */
 
 import { assert } from "chai";
 import { setupPlatform, setup$, setupI18n } from "../TestPlatform.js";

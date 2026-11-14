@@ -1,6 +1,7 @@
 /* See README.md at the root of this distribution for copyright and
    license information */
 /* eslint-env mocha, node */
+/* global before, after, beforeEach, afterEach, describe, it */
 
 import { assert } from "chai";
 import { setupPlatform, UNit } from "../TestPlatform.js";
@@ -31,7 +32,7 @@ describe("game/Challenges", () => {
   it("bad challenge by next player - miss turn", () => {
     const game = new Game({
       edition:"Test",
-      dictionary:"Oxford_5000",
+      dictionary:"Testing",
       _noPlayerShuffle: true,
       //_debug: console.debug,
       challengePenalty: Game.Penalty.MISS
@@ -107,7 +108,7 @@ describe("game/Challenges", () => {
     // Implicitly tests pass
     const game = new Game({
       edition:"Test",
-      dictionary:"Oxford_5000",
+      dictionary:"Testing",
       _noPlayerShuffle: true,
       //_debug: console.debug,
       challengePenalty: Game.Penalty.PER_TURN,
@@ -185,7 +186,7 @@ describe("game/Challenges", () => {
     // Implicitly tests pass
     const game = new Game({
       edition:"Test",
-      dictionary:"Oxford_5000",
+      dictionary:"Testing",
       _noPlayerShuffle: true,
       //_debug: console.debug,
       challengePenalty: Game.Penalty.PER_WORD,
@@ -258,7 +259,7 @@ describe("game/Challenges", () => {
     // Implicitly tests pass
     const game = new Game({
       edition:"Test",
-      dictionary:"Oxford_5000",
+      dictionary:"Testing",
       _noPlayerShuffle: true,
       //_debug: console.debug,
       challengePenalty: Game.Penalty.MISS
@@ -325,7 +326,7 @@ describe("game/Challenges", () => {
   it("good challenge by next player", () => {
     const game = new Game({
       edition:"Test",
-      dictionary:"Oxford_5000",
+      dictionary:"Testing",
       _noPlayerShuffle: true,
       //_debug: console.debug,
       challengePenalty: Game.Penalty.MISS
@@ -393,7 +394,7 @@ describe("game/Challenges", () => {
   it("good challenge by not-next player", () => {
     const game = new Game({
       edition:"Test",
-      dictionary:"Oxford_5000",
+      dictionary:"Testing",
       _noPlayerShuffle: true,
       //_debug: console.debug,
       challengePenalty: Game.Penalty.PER_WORD,
@@ -472,7 +473,7 @@ describe("game/Challenges", () => {
   it("challenge by same player", () => {
     const game = new Game({
       edition:"Test",
-      dictionary:"Oxford_5000",
+      dictionary:"Testing",
       _noPlayerShuffle: true,
       //_debug: console.debug,
       challengePenalty: Game.Penalty.MISS
@@ -525,7 +526,7 @@ describe("game/Challenges", () => {
   it("good challenge of final play by next player", () => {
     const game = new Game({
       edition:"Test",
-      dictionary:"Oxford_5000",
+      dictionary:"Testing",
       _noPlayerShuffle: true,
       //_debug: console.debug,
       challengePenalty: Game.Penalty.MISS
@@ -587,7 +588,7 @@ describe("game/Challenges", () => {
   it("good challenge of final play by not-next player", () => {
     const game = new Game({
       edition:"Test",
-      dictionary:"Oxford_5000",
+      dictionary:"Testing",
       _noPlayerShuffle: true,
       //_debug: console.debug,
       challengePenalty: Game.Penalty.MISS
@@ -669,7 +670,7 @@ describe("game/Challenges", () => {
   it("bad challenge of final play by next player - miss turn", () => {
     const game = new Game({
       edition:"Test",
-      dictionary:"Oxford_5000",
+      dictionary:"Testing",
       _noPlayerShuffle: true,
       //_debug: console.debug,
       challengePenalty: Game.Penalty.MISS
@@ -742,7 +743,7 @@ describe("game/Challenges", () => {
   it("bad challenge of final play by not-next player - miss turn", () => {
     const game = new Game({
       edition:"Test",
-      dictionary:"Oxford_5000",
+      dictionary:"Testing",
       _noPlayerShuffle: true,
       //_debug: console.debug,
       challengePenalty: Game.Penalty.MISS
@@ -823,7 +824,7 @@ describe("game/Challenges", () => {
   it("play, challenge, swap", () => {
     const game = new Game({
       edition:"Test",
-      dictionary:"Oxford_5000",
+      dictionary:"Testing",
       _noPlayerShuffle: true,
       //_debug: console.debug,
       challengePenalty: Game.Penalty.MISS
@@ -912,7 +913,7 @@ describe("game/Challenges", () => {
   it("issue 66", () => {
     const game = new Game({
       edition:"Test",
-      dictionary:"Oxford_5000",
+      dictionary:"Testing",
       _noPlayerShuffle: true,
       //_debug: console.debug,
       challengePenalty: Game.Penalty.MISS
@@ -1010,7 +1011,7 @@ describe("game/Challenges", () => {
   it("issue 120", () => {
     const game = new Game({
       edition:"Test",
-      dictionary:"Oxford_5000",
+      dictionary:"Testing",
       _noPlayerShuffle: true,
       //_debug: console.debug,
       challengePenalty: Game.Penalty.MISS

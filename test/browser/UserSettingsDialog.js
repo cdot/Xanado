@@ -1,6 +1,7 @@
 /* See README.md at the root of this distribution for copyright and
    license information */
 /* eslint-env mocha, node */
+/* global before, after, beforeEach, afterEach, describe, it */
 
 import { assert } from "chai";
 import { setupPlatform, setup$, setupI18n } from "../TestPlatform.js";
@@ -35,7 +36,7 @@ describe("browser/UserSettingsDialog", () => {
       session: { key : "session key" },
       promiseLayouts: () => Promise.resolve(["A", "B"]),
       promiseLocales: () => Promise.resolve(["C", "D"]),
-      getSetting: s => user_settings[s]
+      getSetting: s => Promise.resolve(user_settings[s])
     };
 
     return new Promise(resolve => {

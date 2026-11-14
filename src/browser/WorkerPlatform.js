@@ -4,6 +4,8 @@
 /* eslint-env worker */
 /* global assert */
 
+import { BrowserDatabase } from "./BrowserDatabase.js";
+
 self.assert = (cond, mess) => {
   if (!cond) {
     console.error("Assertion failure: " + mess);
@@ -17,6 +19,9 @@ assert.fail = mess => self.assert(false, mess);
 // packed workers have the URL root at "..", while unpacked (debug) workers have
 // it at "../.."
 const ROOT_REL = (/^file:/.test(import.meta.url)) ? ".." : "../..";
+
+// Local database
+let localDB;
 
 /**
  * Web Worker implementation of {@linkcode Platform}.
@@ -87,6 +92,26 @@ class WorkerPlatform /*extends Platform*/ {
     }
     return bits.join("/");
   }
+
+  /**
+   * @implements Platform
+   */
+  static putPersistentText(k, t) {
+  if (!localDB) {
+      localDB = new BrowserDatabase();
+    }
+    return localDB.set(k, t);
+  }
+
+  /**
+   * @implements Platform
+   */
+  static getPersistentText(k) {
+    if (!localDB) {
+      localDB = new BrowserDatabase();
+    }
+    return localDB.get(k);
+  } 
 }
 
 /* c8 ignore stop */

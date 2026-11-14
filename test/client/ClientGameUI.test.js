@@ -1,6 +1,7 @@
 /* See README.md at the root of this distribution for copyright and
    license information */
 /* eslint-env mocha, node */
+/* global before, after, beforeEach, afterEach, describe, it */
 
 /* global Platform */
 
@@ -16,7 +17,7 @@ describe("client/ClientGameUI", () => {
 
   const GAME_DEFAULTS = {
     edition: "Test",
-    dictionary: "Oxford_5000"
+    dictionary: "Testing"
   };
 
   const USER_DEFAULTS = {
@@ -45,7 +46,7 @@ describe("client/ClientGameUI", () => {
     },
     defaults: {
       edition: "Test",
-      dictionary: "Oxford_5000",
+      dictionary: "Testing",
       layout: "default"
     },
     games: "delayed"

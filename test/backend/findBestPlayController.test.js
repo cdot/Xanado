@@ -1,7 +1,7 @@
 /* See README.md at the root of this distribution for copyright and
    license information */
 /* eslint-env mocha */
-/* global describe, it, before */
+/* global before, after, beforeEach, afterEach, describe, it */
 
 import { assert } from "chai";
 import { setupPlatform, UNit} from "../TestPlatform.js";
@@ -23,7 +23,7 @@ describe("game/findBestPlay", () => {
       a: 1711107496900,
       b: 'FEW----D--LINER-MA----U-Z-A---BUN-PLAtFORm---E--QI--Y-NUB---R-JUG----EG----R--O-C---R(5)I--T-OH(8)E--EAVES(7)DAYS-EX(9)T--ON(10)O--C(11)N-STAID(7)HIM-A--O(7)IN--L--V(7)EG(5)E(7)',
       c: 1,
-      d: 'British_English',
+      d: "Testing",
       e: 'English_Scrabble',
       i: true,
       k: '102c170081bf810a',

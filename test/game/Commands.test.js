@@ -1,6 +1,7 @@
 /* See README.md at the root of this distribution for copyright and
    license information */
 /* eslint-env mocha,node */
+/* global before, after, beforeEach, afterEach, describe, it */
 
 import { assert } from "chai";
 import { setupPlatform, UNit } from "../TestPlatform.js";
@@ -33,7 +34,7 @@ describe("game/Commands", () => {
   it("swap", () => {
     const game = new Game({
       edition:"Test",
-      dictionary:"Oxford_5000",
+      dictionary:"Testing",
       //_debug: console.debug,
       _noPlayerShuffle: true
     });
@@ -131,7 +132,7 @@ describe("game/Commands", () => {
 
     const game = new Game({
       edition:"Test",
-      dictionary:"Oxford_5000",
+      dictionary:"Testing",
       //_debug: console.debug,
       _noPlayerShuffle: true
     });
@@ -181,7 +182,7 @@ describe("game/Commands", () => {
 
     const game = new Game({
       edition:"Test",
-      dictionary:"Oxford_5000",
+      dictionary:"Testing",
       //_debug: console.debug,
       _noPlayerShuffle: true
     });
@@ -243,7 +244,7 @@ describe("game/Commands", () => {
 
     const game = new Game({
       edition:"Test",
-      dictionary:"Oxford_5000",
+      dictionary:"Testing",
       //_debug: console.debug,
       _noPlayerShuffle: true
     });
@@ -380,7 +381,7 @@ describe("game/Commands", () => {
 
     const game = new Game({
       edition:"Test",
-      dictionary:"Oxford_5000",
+      dictionary:"Testing",
       //_debug: console.debug,
       _noPlayerShuffle: true
     });
@@ -484,7 +485,7 @@ describe("game/Commands", () => {
 
     const game = new Game({
       edition:"Test",
-      dictionary:"Oxford_5000",
+      dictionary:"Testing",
       //_debug: console.debug,
       _noPlayerShuffle: true
     });
@@ -525,7 +526,7 @@ describe("game/Commands", () => {
   it("confirmGameOver", () => {
     const game =  new Game({
       edition:"Test",
-      dictionary:"Oxford_5000",
+      dictionary:"Testing",
       //_debug: console.debug,
       _noPlayerShuffle: true
     });
@@ -579,7 +580,7 @@ describe("game/Commands", () => {
   it("takeBack", () => {
     const game = new Game({
       edition:"Test",
-      dictionary:"Oxford_5000",
+      dictionary:"Testing",
       //_debug: console.debug,
       _noPlayerShuffle: true
     });
@@ -667,7 +668,7 @@ describe("game/Commands", () => {
   it("pause", () => {
     const game = new Game({
       edition:"Test",
-      dictionary:"Oxford_5000",
+      dictionary:"Testing",
       //_debug: console.debug,
       _noPlayerShuffle: true
     });

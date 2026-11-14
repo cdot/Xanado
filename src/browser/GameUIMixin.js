@@ -5,6 +5,7 @@
 
 /* global assert */
 /* global Platform */
+/* global Notification */
 
 import "jquery";
 import "jquery-ui";
@@ -106,19 +107,9 @@ const GameUIMixin = superclass => class extends superclass {
   }
 
   /**
-   * Get the named dictionary.
-   * @memberof browser/GameUIMixin
-   * @instance
-   * @param {string?} name dictionary name
-   * @return {Promise} resolving to a {@linkcode Dictionary}
-   */
-  promiseDictionary(name) {
-    return loadDictionary(name);
-  }
-
-  /**
    * Get the named edition.
-   * Must be implemented by a sub-mixin or final class.
+   * This is an interface - it's implemented in ClientUIMixin and
+   * StandaloneUIMixin.
    * @memberof browser/GameUIMixin
    * @instance
    * @param {string?} ed name of edition to get
@@ -278,9 +269,9 @@ const GameUIMixin = superclass => class extends superclass {
     const allowedSecs = this.game.timeAllowed * 60;
     if (this.game.timerType === Game.Timer.TURN) {
       if (this.player && ticked.key === this.player.key
-          && remains <= 10
-          && this.getSetting("warnings"))
-        this.playAudio("tick");
+          && remains <= 10) {
+        this.ifSetting("warnings", () => this.playAudio("tick"));
+      }
 
       if (remains < allowedSecs / 6)
         extraClass = "tick-alert-high";
@@ -370,8 +361,7 @@ const GameUIMixin = superclass => class extends superclass {
       // Was it us?
       if (wasUs) {
         if (turn.type === Turn.Type.CHALLENGE_WON) {
-          if (this.getSetting("warnings"))
-            this.playAudio("oops");
+          this.ifSetting("warnings", () => this.playAudio("oops"));
           this.notify(
             $.i18n("nfy-chall-wonH"),
             $.i18n("nfy-chall-wonB",
@@ -389,8 +379,7 @@ const GameUIMixin = superclass => class extends superclass {
       break;
 
     case Turn.Type.CHALLENGE_LOST:
-      if (this.getSetting("warnings"))
-        this.playAudio("oops");
+      this.ifSetting("warnings", () => this.playAudio("oops"));
       if (challenger === this.player) {
         // Our challenge failed
         this.notify($.i18n("nfy-you-failedH"),
@@ -440,19 +429,18 @@ const GameUIMixin = superclass => class extends superclass {
       this.notify($.i18n("nfy-game-overH"),
                   $.i18n("nfy-game-overB"));
 
-      if (this.getSetting("cheers")) {
+      this.ifSetting("cheers", () => {
         if (this.game.isWinner(this.player))
           this.playAudio("endCheer");
         else
           this.playAudio("lost");
-      }
+      });
 
       return;
     }
 
     if (this.isThisPlayer(turn.nextToGoKey)) {
-      if (this.getSetting("turn_alert"))
-        this.playAudio("yourturn");
+      this.ifSetting("turn_alert", () => this.playAudio("yourturn"));
       this.lockBoard(false);
       this.enableTurnButton(true);
     } else {
@@ -526,8 +514,7 @@ const GameUIMixin = superclass => class extends superclass {
     // pre-sendCommand state and issues a message.
     this.lockBoard(false);
     this.enableTurnButton(true);
-    if (this.getSetting("warnings"))
-      this.playAudio("oops");
+    this.ifSetting("warnings", () => this.playAudio("oops"));
     this.$log(true, $.i18n(
       "txt-word-rejected",
       rejection.words.length,
@@ -1166,8 +1153,7 @@ const GameUIMixin = superclass => class extends superclass {
     if (rackSquare) {
       // "letter" will commit a blank if the non-blank letter wasn't found
       this.moveTile(rackSquare, this.selectedSquare, letter);
-      if (this.getSetting("tile_click"))
-        this.playAudio("tiledown");
+      this.ifSetting("tile_click", () => this.playAudio("tiledown"));
       if ($("#typingCursor").hasClass("down"))
         this.moveTypingCursor(0, 1);
       else
@@ -1357,8 +1343,7 @@ const GameUIMixin = superclass => class extends superclass {
       if (toSquare.isBoard || fromSquare.isBoard) {
         // Can't drop a tile onto a placed tile on the board, or
         // from the board to a placed tile on a rack
-        if (this.getSetting("tile_click"))
-          this.playAudio("nogo");
+        this.ifSetting("tile_click", () => this.playAudio("nogo"));
         return;
       }
 
@@ -1371,8 +1356,8 @@ const GameUIMixin = superclass => class extends superclass {
       // Replace the tile floated off the toSquare on the fromSquare
       fromSquare.placeTile(float);
       this.playAudio("tileswap");
-    } else if (this.getSetting("tile_click"))
-      this.playAudio("tiledown");
+    } else
+      this.ifSetting("tile_click", () => this.playAudio("tiledown"));
   }
 
   /**
@@ -1666,8 +1651,8 @@ const GameUIMixin = superclass => class extends superclass {
 
     const bonus = this.game.calculateBonus(move.placements.length);
     move.score += bonus;
-    if (bonus > 0 && this.getSetting("cheers"))
-      this.playAudio("bonusCheer");
+    if (bonus > 0)
+      this.ifSetting("cheers", () => this.playAudio("bonusCheer"));
 
     this.sendCommand(Commands.PLAY, move);
   }
@@ -1855,28 +1840,30 @@ const GameUIMixin = superclass => class extends superclass {
 
     /* c8 ignore start */
 
-    if (!(usingHttps
-          && this.getSetting("notification")
-          && "Notification" in window))
+    if (!usingHttps || !("Notification" in window))
       return Promise.reject();
 
-    switch (Notification.permission) {
-    case "denied":
-      return Promise.reject();
-    case "granted":
-      return Promise.resolve();
-    default:
-      return new Promise((resolve, reject) => {
-        return Notification.requestPermission()
-        .then(result => {
-          if (result === "granted")
-            resolve();
-          else
-            reject();
-        });
-      });
-    }
-
+    return this.ifSetting(
+      "notification",
+      () => {
+        switch (Notification.permission) {
+        case "denied":
+          return Promise.reject();
+        case "granted":
+          return Promise.resolve();
+        default:
+          return new Promise((resolve, reject) => {
+            return Notification.requestPermission()
+            .then(result => {
+              if (result === "granted")
+                resolve();
+              else
+                reject();
+            });
+          });
+        }
+      },
+      () => Promise.reject());
   }
 
   /**

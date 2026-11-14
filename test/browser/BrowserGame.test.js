@@ -1,6 +1,7 @@
 /* See README.md at the root of this distribution for copyright and
    license information */
 /* eslint-env mocha,node */
+/* global before, after, beforeEach, afterEach, describe, it */
 
 import { assert } from "chai";
 import { setupPlatform, setup$, setupI18n } from "../TestPlatform.js";
@@ -33,7 +34,7 @@ describe("browser/BrowserGame", () => {
 		const p = {
 			//_debug: console.debug,
 			edition:"English_Scrabble",
-			dictionary:"Oxford_5000",
+			dictionary:"Testing",
 			timeAllowed: 999 / 60,
 			predictScore: false,
 			allowTakeBack: false,
@@ -88,7 +89,7 @@ describe("browser/BrowserGame", () => {
 		const p = {
 			//_debug: console.debug,
 			edition:"English_Scrabble",
-			dictionary:"Oxford_5000",
+			dictionary:"Testing",
 			timeAllowed: 999 / 60,
 			predictScore: false,
 			allowTakeBack: false,
@@ -162,7 +163,7 @@ describe("browser/BrowserGame", () => {
 	  const params = {
 		  //_debug: console.debug,
 		  edition:"English_Scrabble",
-		  dictionary:"Oxford_5000",
+		  dictionary:"Testing",
 		  timeAllowed: 999 / 60,
 		  predictScore: false,
 		  allowTakeBack: false,
@@ -1045,7 +1046,7 @@ describe("browser/BrowserGame", () => {
       a: 1711715620487,
       b: "EG(9)CEDEDO-ERGO(6)IF-AH--R-N----ANT-DA--I-IF--PEGS--WHOM-BOLTER----SAWER-O--TIE(5)N-E-L--SEX-Z--MAUVeS(6)O-JIB(10)AViDLY(11)T-E(10)PITA---QUAIL---I-E----URN(6)CRANK-I(9)Y--ONTO(6)",
       c: 1,
-      d: "British_English",
+      d: "Testing",
       e: "English_Scrabble",
       i: true,
       k: "0f3cddcd3e682b32",

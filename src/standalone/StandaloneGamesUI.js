@@ -20,7 +20,7 @@ import { StandaloneUIMixin } from "./StandaloneUIMixin.js";
 import { UIEvents } from "../browser/UIEvents.js";
 
 /**
- * Management interface for a database of games stored in localStorage.
+ * Management interface for a database of games
  * @extends UI
  * @mixes browser/GamesUIMixin
  * @mixes standalone/StandaloneUIMixin

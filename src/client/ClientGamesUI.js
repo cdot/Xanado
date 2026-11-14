@@ -207,12 +207,13 @@ class ClientGamesUI extends ClientUIMixin(GamesUIMixin(UI)) {
         //console.debug("Observe game", game.key, "as", name);
         $.get(`/join/${game.key}?observer=${encodeURI(name)}`)
         .then(url => {
-          if (ui.getSetting("one_window"))
-            location.replace(url);
-          else {
-            window.open(url, "_blank");
-            ui.refreshGame(game.key);
-          }
+          ui.ifSetting(
+            "one_window",
+            () => location.replace(url),
+            () => {
+              window.open(url, "_blank");
+              ui.refreshGame(game.key);
+            });
         })
         .catch(e => ui.alert(e, $.i18n("failed", $.i18n("btn-observe"))));
       }
@@ -267,29 +268,30 @@ class ClientGamesUI extends ClientUIMixin(GamesUIMixin(UI)) {
     }
 
     // Don't remind the signed in player
-    if (this.getSetting("canEmail")
-        && !player.isRobot
-        && game.whosTurnKey === player.key) {
-      $box.append(
-        $(document.createElement("button"))
-        .attr("name", "email")
-        .button({ label: $.i18n("btn-send-reminder") })
-        .tooltip({
-          content: $.i18n("tt-send-reminder")
-        })
-        .on("click", () => {
-          //console.debug("Send reminder");
-          $.post(`/sendReminder/${game.key}`)
-          .then(names =>
+    if (!player.isRobot && game.whosTurnKey === player.key)
+      this.ifSetting(
+        "canEmail",
+        () => {
+          $box.append(
+            $(document.createElement("button"))
+            .attr("name", "email")
+            .button({ label: $.i18n("btn-send-reminder") })
+            .tooltip({
+              content: $.i18n("tt-send-reminder")
+            })
+            .on("click", () => {
+              //console.debug("Send reminder");
+              $.post(`/sendReminder/${game.key}`)
+              .then(names =>
                 $("#alertDialog")
                 .dialog({
                   title: $.i18n("hey-reminded-title", player.name),
                   modal: true
                 })
                 .html($.i18n("hey-reminded-body", names.join(", "))))
-          .catch(e => this.alert(e, $.i18n("failed", $.i18n("btn-send-reminder"))));
-        }));
-    }
+              .catch(e => this.alert(e, $.i18n("failed", $.i18n("btn-send-reminder"))));
+            }));
+        });
 
     return $tr;
   }
@@ -303,19 +305,23 @@ class ClientGamesUI extends ClientUIMixin(GamesUIMixin(UI)) {
 
     $("#reminders-button").hide();
 
-    if (this.session && this.getSetting("canEmail") && simples.length > 0) {
-      const games = simples.map(simple =>
-                                Game.fromSendable(simple, Game.CLASSES));
-      if (games.reduce((em, game) => {
-        // game is Game.simple, not a Game object
-        // Can't remind a game that hasn't started or has ended.
-        if (game.hasEnded()
-            || game.state === Game.State.WAITING
-            || !game.whosTurnKey)
-          return em;
-        return em || game.getPlayerWithKey(game.whosTurnKey).email;
-      }, false))
-        $("#reminders-button").show();
+    if (this.session && simples.length > 0) {
+      this.ifSetting(
+        "canEmail",
+        () =>  {
+          const games = simples.map(simple =>
+            Game.fromSendable(simple, Game.CLASSES));
+          if (games.reduce((em, game) => {
+            // game is Game.simple, not a Game object
+            // Can't remind a game that hasn't started or has ended.
+            if (game.hasEnded()
+                || game.state === Game.State.WAITING
+                || !game.whosTurnKey)
+              return em;
+            return em || game.getPlayerWithKey(game.whosTurnKey).email;
+          }, false))
+            $("#reminders-button").show();
+        });
     }
   }
 

@@ -1,15 +1,16 @@
 /* See README.md at the root of this distribution for copyright and
    license information */
 /* eslint-env mocha, node */
+/* global before, after, beforeEach, afterEach, describe, it */
 
 import { assert } from "chai";
 import { setupPlatform, setup$, setupI18n } from "../TestPlatform.js";
 import { BrowserDatabase } from "../../src/browser/BrowserDatabase.js";
 import { BrowserGame } from "../../src/browser/BrowserGame.js";
 import { BrowserPlayer } from "../../src/browser/BrowserPlayer.js";
-import { GameDialog } from "../../src/browser/GameDialog.js";
+import { GameSetupDialog } from "../../src/browser/GameSetupDialog.js";
 
-describe("browser/GameDialog", () => {
+describe("browser/GameSetupDialog", () => {
 
   before(
     () => setupPlatform()
@@ -17,8 +18,8 @@ describe("browser/GameDialog", () => {
     .then(() => setupI18n()));
 
   beforeEach(() => {
-    $("head").html("");
-    $("body").html("");
+    $("head").empty();
+    $("body").empty();
   });
 
   it ("dialog", () => {
@@ -34,56 +35,34 @@ describe("browser/GameDialog", () => {
     const ui = {
       session: { key : "session key" },
       getSetting: s => {
-        switch (s) {
-        case "canEmail": return false;
+        if (s === "canEmail") return Promise.resolve(false);
+        return Promise.resolve(BrowserGame.DEFAULTS[s]);
+      },
+      promiseEditions: () => Promise.resolve([ "Test", "Divide" ]),
+      promiseDictionaries: () => Promise.resolve([ "Jurassic", "Devonian" ]),
+      promiseDefaults: type => Promise.resolve(
+        (type === "game")
+        ? {
+	        edition: "Test",
+	        dictionary: "Devonian"
         }
-        assert.fail(s);
-        return false;
-      }
-    };
-    const meths = {
-      observe: "observe",
-      robot: "addRobot",
-      invite: "invitePlayers",
-      another: "anotherGame",
-      delete: "deleteGame",
-      options: "gameOptions"
+        : assert.fail(type))
     };
 
     let dlg;
-    const called = [];
-    for (const name in meths) {
-      ui[meths[name]] = g => {
-        called[name] = true;
-        assert.equal(g, game);
-        if (Object.keys(meths).filter(k => !called[k]).length === 0) {
-          dlg.$dlg.dialog("close");
-        }
-      };
-    }
 
     return game.onLoad(db)
     .then(() => game.create())
     .then(() => new Promise(resolve => {
-      dlg = new GameDialog({
+      dlg = new GameSetupDialog({
         game: game,
         ui: ui,
         //debug: console.debug,
         onReady: dlg => {
-          $("button[name=options]").trigger("click");
-          $("button[name=observe]").trigger("click");
-          $("button[name=robot]").trigger("click");
-          $("button[name=invite]").trigger("click");
-          $("button[name=another]").trigger("click");
-          $("button[name=delete]").trigger("click");
-          $("button[name=join]").trigger("click");
+          dlg.$dlg.dialog("close");
         },
         close: resolve
       });
-    }))
-    .then(() => {
-      dlg.$dlg.removeData("DIALOG_CREATED");
-      dlg.$dlg.dialog("destroy");
-    });
+    }));
   });
 });

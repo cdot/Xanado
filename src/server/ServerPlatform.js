@@ -71,6 +71,24 @@ class ServerPlatform /* extends Platform */ {
   static getBinary(p) {
     return Fs.readFile(p);
   }
+
+  /**
+   * @implements Platform
+   */
+  static putPersistentText(k, t) {
+    // TODO: have a persistent store
+    // Can store it in dynamic memory? In a tmp file?
+    return Fs.writeFile(k, t);
+  }
+
+  /**
+   * @implements Platform
+   */
+  static getPersistentText(k) {
+    // TODO: have a persistent store
+    // Not all servers will support this
+    return Fs.readFile(k);
+  }
 }
 
 export { ServerPlatform }

@@ -109,7 +109,19 @@ class StandaloneGameUI extends StandaloneUIMixin(GameUIMixin(UI)) {
           be.game.toggleAdvice(be.player);
           break;
         case "allow":
-          be.game.allow(be.player, mess[1]);
+          be.game.allow(be.player, mess[1])
+          .then(added => {
+            if (added) {
+              // Add the new word to the whitelist for the current dictionary
+              const key = `${this.game.dictionary}.white`;
+              BrowserPlatform.getPersistentText(key)
+              .then(whl => {
+                const whitelist = whl ? whl.split(",") : [];
+                whitelist.push(added);
+                BrowserPlatform.putPersistentText(key, whitelist.join(","));
+              });
+            }
+          });
           break;
         default:
           be.game.notifyAll(Game.Notify.MESSAGE, message);
@@ -124,7 +136,7 @@ class StandaloneGameUI extends StandaloneUIMixin(GameUIMixin(UI)) {
     .then(() => {
       this.debug = this.args.debug ? console.debug : () => {};
 
-      // Load the server game from localStorage, or create a new
+      // Load the server game, or create a new
       // game from defaults if there isn't one there.
       if (this.args.game) {
         this.debug(`Loading game ${this.args.game} from local storage`);
@@ -223,7 +235,10 @@ class StandaloneGameUI extends StandaloneUIMixin(GameUIMixin(UI)) {
     // Tell the backend what channel to use to send and receive
     // notifications
     .then(() => this.backendGame.connect(be, player_key))
-    .catch(e => this.alert(e))
+    .catch(e => {
+      console.debug(e);
+      this.alert(e);
+    })
     .then(() => {
       $(".loading").hide();
       $(".waiting").removeClass("waiting");

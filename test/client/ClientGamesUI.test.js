@@ -1,7 +1,7 @@
 /* See README.md at the root of this distribution for copyright and
    license information */
 /* eslint-env mocha, node */
-/* global before, it, describe, after, beforeEach */
+/* global before, after, beforeEach, afterEach, describe, it */
 /* global Platform, server */
 
 import { promises as Fs } from "fs";
@@ -20,7 +20,7 @@ describe("client/ClientGamesUI", () => {
 
   const GAME_DEFAULTS = {
     edition: "Test",
-    dictionary: "Oxford_5000"
+    dictionary: "Testing"
   };
 
   const USER_DEFAULTS = {

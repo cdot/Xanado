@@ -1,7 +1,7 @@
 {
 	"name": "@cdot/xanado",
 	"description": "Multi user crossword game",
-	"version": "3.2.0",
+	"version": "3.3.0",
 	"license": "MIT",
 	"type": "module",
 	"author": {
@@ -71,12 +71,12 @@
 		"docdash": "^2.0.1",
 		"eslint": "^8.33.0",
 		"eslint-plugin-import": "^2.27.5",
+		"fake-indexeddb": "^6.2.8",
 		"html-loader": "^4.2.0",
 		"jsdoc": "^4.0.0",
 		"jsdom": "^29.0.2",
 		"marked": "^4.2.12",
 		"mocha": "^11.3.0",
-		"node-localstorage": "^2.2.1",
 		"tmp-promise": "^3.0.3",
 		"uglify-js": "^3.17.4",
 		"webpack": "^5.75.0",
@@ -93,7 +93,7 @@
 		"lint": "eslint src -f unix",
 		"server": "node bin/server.js",
 		"start": "node bin/server.js",
-		"test": "mocha --recursive --extension js --timeout=5000 test",
+		"test": "mocha --recursive --extension test.js --timeout=5000 test",
 		"tx": "node bin/checkStrings.js"
 	},
 	"bin": {

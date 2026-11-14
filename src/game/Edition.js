@@ -136,6 +136,8 @@ class Edition {
     if (editions[name])
       return Promise.resolve(editions[name]);
 
+    if (!name)
+      throw new Error("Undefined edition");
     return Platform.getJSON(Platform.absolutePath(`/editions/${name}.json`))
     .then(spec => {
       spec.name = name;

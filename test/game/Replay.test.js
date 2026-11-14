@@ -1,7 +1,7 @@
 /* See README.md at the root of this distribution for copyright and
    license information */
 /* eslint-env mocha,node */
-/* global describe, it, before */
+/* global before, after, beforeEach, afterEach, describe, it */
 
 import { assert } from "chai";
 

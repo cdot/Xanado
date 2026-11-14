@@ -78,7 +78,7 @@ describe("client/ClientUIMixin", () => {
   it("gets", () => {
     const GAME_DEFAULTS = {
       edition: "Test",
-      dictionary: "Oxford_5000"
+      dictionary: "Testing"
     };
     const USER_DEFAULTS = {
       notification: false,
@@ -110,9 +110,10 @@ describe("client/ClientUIMixin", () => {
     });
     const ui = new TestUI();
 
-    assert.equal(ui.getSetting("jqTheme"), session.settings.jqTheme);
-
     return Promise.all([
+      ui.getSetting("jqTheme")
+      .then(theme => assert.equal(theme, session.settings.jqTheme)),
+
       ui.promiseSession()
       .then(e => assert.fail(`Flawed ${e}`))
       .catch(e => {

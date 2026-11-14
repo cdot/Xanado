@@ -36,6 +36,8 @@ const DEFAULT_USER_SETTINGS = {
   syncRacks: true
 };
 
+window.CACHEFOXER = '';
+
 /**
  * Mixin with common code shared between client game and games interfaces
  * (client/ClientGamesUI.js and client/ClientGameUI.js) but NOT used by
@@ -118,18 +120,19 @@ const StandaloneUIMixin = superclass => class extends superclass {
    * @override
    */
   getSetting(key) {
-    const session = localStorage.getItem(`XANADO${key}`);
-    if (session === null) {
-      // null means key does not exist
-      // see https://developer.mozilla.org/en-US/docs/Web/API/Storage/getItem
-      if (typeof Game.DEFAULTS[key] === "undefined") {
-        if (key === "language")
-          return $.i18n.locale() || DEFAULT_USER_SETTINGS.language;
-        return DEFAULT_USER_SETTINGS[key];
-      } else
-        return Game.DEFAULTS[key];
-    } else
-      return session;
+    return this.db.get(`setting.${key}`)
+    .then(val => {
+      if (!val) {
+        // key does not exist
+        if (typeof Game.DEFAULTS[key] === "undefined") {
+          if (key === "language")
+            return $.i18n.locale() || DEFAULT_USER_SETTINGS.language;
+          val = DEFAULT_USER_SETTINGS[key];
+        } else
+          val = Game.DEFAULTS[key];
+      }
+      return val;
+    });
   }
 
   /**
@@ -140,9 +143,9 @@ const StandaloneUIMixin = superclass => class extends superclass {
    */
   setSetting(key, value) {
     if (typeof value !== "undefined")
-      localStorage.setItem(`XANADO${key}`, value);
+      return this.db.set(`setting.${key}`, value);
     else
-      localStorage.removeItem(`XANADO${key}`);
+      return this.db.rm(`setting.${key}`);
   }
 
   /**
@@ -206,6 +209,9 @@ const StandaloneUIMixin = superclass => class extends superclass {
     if (!setup.dictionary || /^none$/i.test(setup.dictionary))
       // Robot MUST have a dictionary
       setup.dictionary = Game.DEFAULTS.dictionary;
+    if (!setup.edition || /^none$/i.test(setup.edition))
+      // Robot MUST have an edition
+      setup.edition = Game.DEFAULTS.edition;
     return Edition.load(setup.edition)
     .then(() => new BackendGame(setup).create())
     .then(game => game.onLoad(this.db))
@@ -250,10 +256,8 @@ const StandaloneUIMixin = superclass => class extends superclass {
     parts._URL = parts._URL.replace(/standalone_games./, "standalone_game.");
     parts.game = key;
     const nurl = makeURL(parts);
-    if (this.getSetting("one_window"))
-      location.replace(nurl);
-    else
-      window.open(nurl, "_blank");
+    this.getSetting("one_window")
+    .then(one => one ? location.replace(nurl) : window.open(nurl, "_blank"));
     return nurl;
   }
 
@@ -265,8 +269,11 @@ const StandaloneUIMixin = superclass => class extends superclass {
    */
   create() {
     this.args = parseURLArguments(document.URL);
-    if (this.args.debug)
+    if (this.args.debug) {
       this.debug = console.debug;
+      // CACHEFOXER is appended to the URLs used to load web workers.
+      window.CACHEFOXER = `?cachefoxer=${Date.now()}`;
+    }
 
     this.session.key = this.constructor.HUMAN_KEY;
   }

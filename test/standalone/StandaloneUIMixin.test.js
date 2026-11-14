@@ -7,6 +7,7 @@ import { setupPlatform, setup$, setupI18n, StubServer } from "../TestPlatform.js
 import { BackendGame} from "../../src/backend/BackendGame.js";
 
 /* global Platform */
+/* global before, after, beforeEach, afterEach, describe, it */
 
 describe("standalone/StandaloneUIMixin", () => {
 
@@ -59,10 +60,9 @@ describe("standalone/StandaloneUIMixin", () => {
     .then(settings => {
       assert.deepEqual(settings, BackendGame.DEFAULTS);
 
-      localStorage.setItem(`XANADOdorf`, "frod");
-      assert.equal(ui.getSetting("dorf"), "frod");
-      ui.setSetting("dorf", "flob");
-      assert.equal(ui.getSetting("dorf"), "flob");
+      return ui.setSetting(`dorf`, "frod")
+      .then(() => ui.getSetting("dorf"))
+      .then(dorf => assert.equal(dorf, "frod"));
     });
   });
 

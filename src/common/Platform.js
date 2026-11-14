@@ -90,6 +90,27 @@ class Platform {
     throw Error(`Platform.getBinary ${path}`);
   }
 
+  /**
+   * Put persistent text into a keystore.
+   * @param {string} key the key to index the text
+   * @param {string} text the text to store
+   * @return {Promise} resolves to undefined.
+   * @abstract
+   */
+  static putPersistentText(key, text) {
+    throw Error(`Platform.getBinary ${key}`);
+  }
+
+  /**
+   * Get persistent text from a keystore.
+   * @param {string} key the key that indexes the text
+   * @return {Promise<string>} resolves to the text.
+   * @abstract
+   */
+  static getPersistentText(key) {
+    return Promise.resolve("");
+  }
+
   /* c8 ignore stop */
 }
 

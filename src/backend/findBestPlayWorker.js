@@ -9,6 +9,8 @@ import { Game } from "../game/Game.js";
 import { CBOR } from "../game/CBOR.js";
 import { findBestPlay } from "../game/findBestPlay.js";
 
+// IMPORTANT! This code runs inside the Web Worker!
+
 let inWorker = false;
 if (typeof window === "undefined") {
   inWorker = true;
@@ -31,8 +33,6 @@ function send(type, data) {
 addEventListener("message", event => {
   const info = CBOR.decode(event.data, Game.CLASSES);
 
-  //console.debug("findBestPlayWorker received game");
-
   let getPlatform;
   if (info.Platform === "ServerPlatform")
     // Note: ServerPlatform is declared as external in webpack_config.js, so it
@@ -40,7 +40,7 @@ addEventListener("message", event => {
     // never used in the browser.
     getPlatform = import("../server/ServerPlatform.js");
   else
-    getPlatform = import("../browser/WorkerPlatform.js");
+    getPlatform = import(`../browser/WorkerPlatform.js${self.CACHEFOXER || ''}`);
 
   getPlatform
   .then(mod => {

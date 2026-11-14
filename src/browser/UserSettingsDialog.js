@@ -46,22 +46,26 @@ class UserSettingsDialog extends Dialog {
     .then(() => {
       const ui = this.options.ui;
 
-      this.$dlg.find("select[name=language]")
-      .val(ui.getSetting("language"))
-      .selectmenu("refresh");
+      ui.getSetting("language")
+      .then(lingo => this.$dlg.find("select[name=language]")
+            .val(lingo)
+            .selectmenu("refresh"));
 
-      this.$dlg.find("select[name=layout]")
-      .val(ui.getSetting("layout"))
-      .selectmenu("refresh");
+      ui.getSetting("layout")
+      .then(layout => this.$dlg.find("select[name=layout]")
+            .val(layout)
+            .selectmenu("refresh"));
 
-      this.$dlg.find("select[name=jqTheme]")
-      .val(ui.getSetting("jqTheme"))
-      .selectmenu("refresh");
+      ui.getSetting("jqTheme")
+      .then(theme => this.$dlg.find("select[name=jqTheme]")
+            .val(theme)
+            .selectmenu("refresh"));
 
       this.$dlg.find('input[type=checkbox]')
       .each(function() {
-        $(this).prop("checked", ui.getSetting(this.name) === "true")
-        .checkboxradio("refresh");
+        ui.getSetting(this.name)
+        .then(val => $(this).prop("checked", val === "true")
+              .checkboxradio("refresh"));
       });
       // Notification requires https
       this.$dlg.find(".require-https").toggle(ui.usingHttps === true);

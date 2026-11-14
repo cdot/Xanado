@@ -18,7 +18,7 @@ import { CBOR } from "../game/CBOR.js";
  * This is the controller side of a best play thread.
  * Interface is the same as for {@linkcode findBestPlay} so they
  * can be switched in and out. However this will time out if the play
- * exceeds a preset time limit.
+ * exceeds a preset time limit, either from Game or a default 5s.
  */
 function findBestPlay(game, letters, listener, dictionary) {
 
@@ -45,23 +45,27 @@ function findBestPlay(game, letters, listener, dictionary) {
     let worker, usingShim = false;
 
     if (typeof NodeWorker !== "undefined") {
-      //console.debug("NODE.JS, NO SHIM");
+      //console.debug("Loading Web Worker in node.js, no shim");
       // This is node.js, we can invoke the worker directly
       worker = new NodeWorker(
-        new URL("./findBestPlayWorker.js", import.meta.url),
+        new URL(`./findBestPlayWorker.js`, import.meta.url),
         { type: "module" });
     }
     else {
       // This is a browser
       if (importmap) {
-        //console.debug("BROWSER, USING SHIM");
         // This is an un-webpacked browser, we have to indirect via
-        // findBestPlayWorkerShim, which will shim the importmap
-        worker = new Worker(new URL(
-          "../browser/findBestPlayWorkerShim.js", import.meta.url));
+        // findBestPlayWorkerShim, which will shim the importmap.
+        // CACHEFOXER can be set up to force the shim to reloaded
+        // application modules - see standalone/StandaloneUIMixin.js
+        const url = new URL(
+          `../browser/findBestPlayWorkerShim.js${window.CACHEFOXER || ''}`,
+          import.meta.url);
+        //console.debug("Loading Web Worker in browser using shim ", url);
+        worker = new Worker(url);
         usingShim = true;
       } else {
-        //console.debug("WEBPACKED BROWSER, NO SHIM");
+        //console.debug("Loading Web Worker in webpacked browser, no shim");
         // This is a webpacked browser, we can invoke the worker directly
         worker = new Worker(new URL(
           /* webpackMode: "lazy" */
@@ -143,7 +147,8 @@ function findBestPlay(game, letters, listener, dictionary) {
       // The shim requires the importmap to be sent before it loads
       // findBestPlayWorker. It will then respond with "R" which will
       // be handler in the messageHandler
-      worker.postMessage(importmap.textContent);
+      worker.postMessage({ cachefoxer: window.CACHEFOXER,
+                           importmap: importmap.textContent });
     else
       sendGame();
   }));

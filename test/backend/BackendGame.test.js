@@ -1,6 +1,7 @@
 /* See README.md at the root of this distribution for copyright and
    license information */
 /* eslint-env mocha,node */
+/* global before, after, beforeEach, afterEach, describe, it */
 
 import { assert } from "chai";
 import { TestSocket } from '../TestSocket.js';
@@ -32,7 +33,7 @@ describe("backend/BackendGame", () => {
 		const game = new BackendGame({
 			//_debug: console.debug,
 			edition:"Test",
-			dictionary:"Oxford_5000",
+			dictionary:"Testing",
 			_noPlayerShuffle: true
 		});
 		const human1 = new Player({
@@ -102,7 +103,7 @@ describe("backend/BackendGame", () => {
 		const game = new BackendGame({
 			//_debug: console.debug,
 			edition:"Test",
-			dictionary:"Oxford_5000",
+			dictionary:"Testing",
 			_noPlayerShuffle: true
 		});
 		const human1 = new Player({
@@ -146,7 +147,7 @@ describe("backend/BackendGame", () => {
 		const game = new BackendGame({
 			//_debug: console.debug,
 			edition:"Test",
-			dictionary:"Oxford_5000",
+			dictionary:"Testing",
 			_noPlayerShuffle: true,
 			wordCheck: BackendGame.WordCheck.REJECT
 		});

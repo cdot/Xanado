@@ -75,6 +75,7 @@ function reply(res, data) {
  * * {@linkcode Server#GET_POST_join|GET /join/:gameKey}
  * * {@linkcode Server#GET_POST_join|POST /join/:gameKey}
  * * {@linkcode Server#POST_addRobot|POST /addRobot/:gameKey}
+ * * {@linkcode Server#POST_addWhite|POST /addWhite/:word}
  * * {@linkcode Server#POST_anotherGame|POST /anotherGame/:gameKey}
  * * {@linkcode Server#POST_createGame|POST /createGame}
  * * {@linkcode Server#POST_deleteGame|POST /deleteGame/:gameKey}
@@ -115,9 +116,7 @@ class Server {
      * @member {Database}
      * @private
      */
-    this.db = new FileDatabase({
-      dir: config.games, ext: "game", typeMap: BackendGame
-    });
+    this.db = new FileDatabase(config.games);
 
     /**
      * Map from game key to Game. Games in this map have been loaded
@@ -297,6 +296,12 @@ class Server {
       (req, res) => this.POST_addRobot(req, res));
 
     cmdRouter.post(
+      "/addWhite/:words",
+      (req, res, next) =>
+      this.userManager.checkLoggedIn(req, res, next),
+      (req, res) => this.POST_addWhite(req, res));
+
+    cmdRouter.post(
       "/removeRobot/:gameKey",
       (req, res, next) =>
       this.userManager.checkLoggedIn(req, res, next),
@@ -338,7 +343,7 @@ class Server {
 
     return this.db.get(key)
     .then(d => CBOR.decode(d, BackendGame.CLASSES))
-    .then(game => game.onLoad(this.db))
+    .then(game => { assert(game); return game.onLoad(this.db); })
     .then(game => game.checkAge(this.config.maxAge))
     .then(game => {
       this.games[key] = game;
@@ -486,6 +491,8 @@ class Server {
 
     case "allow":
       socket.game.allow(socket.player, mess[1]);
+      // TODO: if the game allowed it, add the word to the
+      // dictionary whitelist
       break;
 
     default:
@@ -999,6 +1006,13 @@ class Server {
       })
       .then(() => reply(res, robot.key));
     });
+  }
+
+  /**
+   * Add words to the dictionary whitelist
+   */
+  POST_addWhite(req, res) {
+    replyAndThrow(res, 400, `Add ${req.params.words} to whitelist not implemented yet`);
   }
 
   /**

@@ -1,6 +1,7 @@
 /* See README.md at the root of this distribution for copyright and
    license information */
 /* eslint-env mocha, node */
+/* global before, after, beforeEach, afterEach, describe, it */
 
 import { assert } from "chai";
 import { setupPlatform, setup$, UNit } from "../TestPlatform.js";
@@ -19,9 +20,7 @@ describe("browser/UI", () => {
       UI = class UI extends mod.UI {
         settings = {};
         setSetting(t, v) { this.settings[t] = v; }
-        getSetting(t) {
-          return this.settings[t];
-        }
+        getSetting(t) { return Promise.resolve(this.settings[t]); }
         promiseLayouts() { return Promise.resolve([ "A", "B" ]); }
         promiseLocales() { return Promise.resolve([ "en", "fr" ]); }
       };
@@ -37,20 +36,22 @@ describe("browser/UI", () => {
     .append(`<link id="xanadoCSS" href="../css/default.css" rel="stylesheet" type="text/css">`)
     .append(`<link id="jQueryTheme" href="../node_modules/jquery-ui/dist/themes/pepper-grinder/jquery-ui.min.css" rel="stylesheet" type="text/css">`);
     class NUI extends UI {
-      getSetting(t) {
+      getSetting(t) {       
         switch (t) {
-        case "jqTheme": return "le-frog";
-        case "layout": return "exander77";
+        case "jqTheme": return Promise.resolve("le-frog");
+        case "layout": return Promise.resolve("exander77");
         default: assert.fail(t); return false;
         }
       }
       promiseLayouts() { return Promise.resolve([]); }
     }
-    (new NUI()).initTheme();
-    let url = $("#xanadoCSS").attr("href");
-    assert(/\/css\/exander77\.css$/.test(url));
-    url = $("#jQueryTheme").attr("href");
-    assert(/\/themes\/le-frog\//.test(url));
+    (new NUI()).initTheme()
+    .then(() => {
+      let url = $("#xanadoCSS").attr("href");
+      assert(/\/css\/exander77\.css$/.test(url));
+      url = $("#jQueryTheme").attr("href");
+      assert(/\/themes\/le-frog\//.test(url));
+    });
   });
 
   /** JSDOM doesn't support stylesheets, so this is academic
@@ -83,7 +84,7 @@ describe("browser/UI", () => {
     class NUI extends UI {
       getSetting(t) {
         switch (t) {
-        case "language": return "fr";
+        case "language": return Promise.resolve("fr");
         }
         assert.fail(t); return false;
       }
@@ -102,7 +103,7 @@ describe("browser/UI", () => {
     class NUI extends UI {
       getSetting(t) {
         switch (t) {
-        case "language": return "en";
+        case "language": return Promise.resolve("en");
         }
         assert.fail(t); return false;
       }
@@ -126,8 +127,10 @@ describe("browser/UI", () => {
   it("setSettings", () => {
     const ui = new UI();
     ui.setSettings({ a: "1", b: 2 });
-    assert.equal(ui.getSetting("a"), 1);
-    assert.equal(ui.getSetting("b"), 2);
+    return ui.getSetting("a")
+    .then(a => assert.equal(a, 1))
+    .then(() => ui.getSetting("b"))
+    .then(b => assert.equal(b, 2));
   });
 
   it("personalise", () => {
@@ -159,7 +162,7 @@ describe("browser/UI", () => {
     assert.equal($dlg.find(".ui-dialog-title").text(), "Apocalypse");
     assert.equal($dlg.find(".alert").text(), "Oops!");
     assert(/^ALERT Apocalypse Oops!/.test(caught), caught);
-    assert(/browser\/UI.js:/.test(caught));
+    assert(/browser\/UI.test.js:/.test(caught));
 
     dlg = ui.alert([ "h-won", "The winner"], "Podium", catcher);
     $dlg = $("#alertDialog").parent();

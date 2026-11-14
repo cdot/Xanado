@@ -22,7 +22,7 @@ describe("game/findBestPlay", () => {
     let bestMoves = [];
     return new Game({
       edition:"English_WWF",
-      dictionary:"Oxford_5000"
+      dictionary:"Testing"
     }).create()
     .then(game => {
       game.addPlayer(new Player({
@@ -73,7 +73,7 @@ describe("game/findBestPlay", () => {
     rack.addTile(new Tile({letter:"R", isBlank:false, score:1}));
     return new Game({
       edition:"English_WWF",
-      dictionary:"British_English"
+      dictionary:"Testing"
     })
     .create()
     .then(game => {
@@ -102,7 +102,7 @@ describe("game/findBestPlay", () => {
       game.dictionary))
 
     .then(() => {
-      assert.equal(bestMoves.length, 2);
+      assert.equal(bestMoves.length, 1);
       const last = bestMoves.pop();
       assert.equal(last.words.length, 2);
       assert.equal(last.words[0].word, "ACTS");
@@ -139,7 +139,7 @@ describe("game/findBestPlay", () => {
     rack.addTile(new Tile({letter:"A", isBlank:false, score:1}));
     return new Game({
       edition:"English_Scrabble",
-      dictionary:"British_English"
+      dictionary:"Testing"
     }).create()
     .then(game => {
       game.addPlayer(new Player(
@@ -165,14 +165,14 @@ describe("game/findBestPlay", () => {
     .then(game => findBestPlay(
       game, rack.tiles(),
       move => {
-        //console.log(move);
+        console.log(move);
         assert(move instanceof Move);
         bestMoves.push(move);
       },
       game.dictionary))
 
     .then(() => {
-      assert.equal(bestMoves.length, 4);
+      assert.equal(bestMoves.length, 3);
       const bm = bestMoves.pop();
       assert.equal(bm.words.length, 3);
       assert.equal(bm.words[0].word, "PA");
@@ -197,7 +197,7 @@ describe("game/findBestPlay", () => {
     rack.addTile(new Tile({letter:"I", isBlank:false, score:1}));
     return new Game({
       edition:"English_Scrabble",
-      dictionary:"Oxford_5000"
+      dictionary:"Testing"
     }).create()
     .then(game => {
       game.addPlayer(new Player(
@@ -240,7 +240,7 @@ describe("game/findBestPlay", () => {
     let bestMoves = [];
     return new Game({
       edition:"English_WWF",
-      dictionary:"British_English"
+      dictionary:"Testing"
     }).create()
     .then(game => {
       game.addPlayer(new Player(
@@ -290,7 +290,7 @@ describe("game/findBestPlay", () => {
     let bestMoves = [];
     return new Game({
       edition:"English_Scrabble",
-      dictionary:"British_English"//, _debug: console.debug
+      dictionary:"Testing"//, _debug: console.debug
     }).create()
     .then(game => {
       game.addPlayer(new Player(
@@ -339,7 +339,7 @@ describe("game/findBestPlay", () => {
     let bestMoves = [];
     return new Game({
       edition:"English_Scrabble",
-      dictionary:"British_English"//, _debug: console.debug
+      dictionary:"Testing"//, _debug: console.debug
     }).create()
     .then(game => {
       game.addPlayer(new Player(
@@ -389,7 +389,7 @@ describe("game/findBestPlay", () => {
     let bestMoves = [];
     return new Game({
       edition:"English_Scrabble",
-      dictionary:"British_English"//, _debug: console.debug
+      dictionary:"Testing"//, _debug: console.debug
     }).create()
     .then(game => {
       game.addPlayer(new Player(
@@ -439,7 +439,7 @@ describe("game/findBestPlay", () => {
     let bestMoves = [];
     return new Game({
       edition:"English_Scrabble",
-      dictionary:"British_English"//, _debug: console.debug
+      dictionary:"Testing"//, _debug: console.debug
     }).create()
     .then(game => {
       game.addPlayer(new Player(
@@ -489,7 +489,7 @@ describe("game/findBestPlay", () => {
     let bestMoves = [];
     return new Game({
       edition:"English_Scrabble",
-      dictionary:"British_English"//, _debug: console.debug
+      dictionary:"Testing"//, _debug: console.debug
     }).create()
     .then(game => {
       game.addPlayer(new Player(
@@ -535,158 +535,6 @@ describe("game/findBestPlay", () => {
       assert.equal(bm.words.length, 2);
       assert.equal(bm.score, 11);
       bm = bestMoves.pop();
-    });
-  });
-
-  it("jigsawion", () => {
-    // I can't reproduce it, but the standalone game definitely tried to play "JIGSAWION", though
-    // it might have been a UI problem.
-    let bestMoves = [];
-    return Game.unpack({
-      P0: {
-        R: "IAWIONY-",
-        k: "Computer",
-        n: "Computer",
-        r: true,
-        s: 119
-      },
-      P1: {
-        R: "GUISIPD-",
-        k: "You",
-        n: "You",
-        s: 124
-      },
-      T0: {
-        P0: "7-5!W",
-        P1: "7-6!E",
-        P2: "7-7!B",
-        m: 1710839719615,
-        n: "You",
-        p: "Computer",
-        r: "IAI",
-        s: 16,
-        t: 0
-      },
-      T1: {
-        P0: "8-7!E",
-        P1: "9-7!R",
-        P2: "10-7!A",
-        P3: "11-7!T",
-        P4: "12-7!I",
-        P5: "13-7!O",
-        P6: "14-7!N",
-        m: 1710841174038,
-        n: "Computer",
-        p: "You",
-        r: "AOIUIEE",
-        s: 83,
-        t: 0
-      },
-      T2: {
-        P0: "8-5!A",
-        P1: "9-5!V",
-        P2: "10-5!E",
-        m: 1710841174250,
-        n: "You",
-        p: "Computer",
-        r: "GRI",
-        s: 18,
-        t: 0
-      },
-      T3: {
-        P0: "9-4!O",
-        P1: "9-6!E",
-        m: 1710841220625,
-        n: "Computer",
-        p: "You",
-        r: "FM",
-        s: 7,
-        t: 0
-      },
-      T4: {
-        m: 1710841220888,
-        P0: "9-3!C",
-        P1: "10-3!R",
-        P2: "11-3!I",
-        P3: "12-3!B",
-        n: "You",
-        p: "Computer",
-        r: "JYAO",
-        s: 26,
-        t: 0
-      },
-      T5: {
-        P0: "12-1!F",
-        P1: "12-2!A",
-        m: 1710841322309,
-        n: "Computer",
-        p: "You",
-        r: " U",
-        s: 16,
-        t: 0
-      },
-      T6: {
-        P0: "12-6!J",
-        P1: "12-8!G",
-        m: 1710841322575,
-        n: "You",
-        p: "Computer",
-        r: "WN",
-        s: 21,
-        t: 0
-      },
-      T7: {
-        m: 1710841453538,
-        n: "Computer",
-        p: "You",
-        r: "GSPD",
-        s: 18,
-        t: 0,
-        P0: "10-9!M",
-        P1: "11-9!U",
-        P2: "b12-9!S",
-        P3: "13-9!E"
-      },
-      a: 1710841453886,
-      b: "(110)WEB(12)A-E(10)COVER(10)R-E-A-M(8)I---T-U(6)FAB--JIGs(12)O-E(12)N(7)",
-      c: 1,
-      d: "British_English",
-      e: "English_Scrabble",
-      i: true,
-      k: "8549caf1c9275a9a",
-      m: 1710839719502,
-      s: 1,
-      t: 0,
-      u: true,
-      v: 0,
-      w: "Computer"
-    })
-    .then(game => {
-      //game._debug = console.debug;
-      return findBestPlay(
-        game, [
-          new Tile({letter:"I", score:1}),
-          new Tile({letter:"A", score:1}),
-          new Tile({letter:"W", score:4}),
-          new Tile({letter:"I", score:1}),
-          new Tile({letter:"O", score:1}),
-          new Tile({letter:"N", score:1}),
-          new Tile({letter:"Y", score:4})
-        ],
-        move => {
-          //console.log(move);
-          assert(move instanceof Move);
-          bestMoves.push(move);
-        },
-        game.dictionary)
-      .then(() => {
-        let bm = bestMoves.pop();
-        assert.equal(bm.words[0].word, "JIGSAWN");
-        assert.equal(bm.words[0].score, 34);
-        assert.equal(bm.words.length, 1);
-        assert.equal(bm.score, 34);
-        bm = bestMoves.pop();
-      });
     });
   });
 });

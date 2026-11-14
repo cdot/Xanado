@@ -219,22 +219,27 @@ class UI {
    */
   initTheme() {
     // Initialise jquery theme
-    const jqTheme = this.getSetting("jqTheme");
-    if (jqTheme)
-      // Replace the link for the jQuery theme
-      $("#jQueryTheme").each(function() {
-        this.href = this.href.replace(/\/themes\/[^/.]+/, `/themes/${jqTheme}`);
-      });
-
-    const css = this.getSetting("layout");
-    if (css)
-      // Replace the link for the CSS
-      $("#xanadoCSS").each(function() {
-        if (this.href)
-          this.href = this.href.replace(/\/css\/[^/.]+/, `/css/${css}`);
-      });
-
-    return Promise.resolve();
+    return Promise.all([
+      this.ifSetting(
+        "jqTheme",
+        theme => {
+          if (theme) {
+            // Replace the link for the jQuery theme
+            $("#jQueryTheme").each(function() {
+              this.href = this.href.replace(
+                /\/themes\/[^/.]+/, `/themes/${theme}`);
+            });
+          }
+        }),
+      this.ifSetting(
+        "layout",
+        css =>
+          // Replace the link for the CSS
+          $("#xanadoCSS").each(function() {
+            if (this.href)
+              this.href = this.href.replace(/\/css\/[^/.]+/, `/css/${css}`);
+          }))
+    ]);
   }
 
   /* c8 ignore start */
@@ -295,10 +300,13 @@ class UI {
   initLocale() {
     return this.promiseLocales()
     .then(locales => {
-      const ulang = this.getSetting("language") || "en";
-      this.debug("User language", ulang);
-      return $.i18n.init(ulang, Platform.absolutePath("i18n"), this.debug)
-      .then(() => locales);
+      return this.getSetting("language")
+      .then(ulang => {
+        ulang ||= "en";
+        this.debug("User language", ulang);
+        return $.i18n.init(ulang, Platform.absolutePath("i18n"), this.debug)
+        .then(() => locales);
+      });
     })
     .then(locales => {
       this.debug("Locales available", locales.join(", "));
@@ -337,9 +345,8 @@ class UI {
    * @return {Promise} resolves when all settings are complete
    */
   setSettings(settings) {
-    return Promise.all([
-      Object.keys(settings).map(k => this.setSetting(k, settings[k]))
-    ]);
+    return Promise.all(
+      Object.keys(settings).map(k => this.setSetting(k, settings[k])));
   }
 
   /* c8 ignore start */
@@ -363,6 +370,27 @@ class UI {
    */
   getSetting(key) {
     assert.fail(`UI.getSetting ${key}`);
+  }
+
+  /**
+   * Test a boolean session setting. If the current session doesn't define the
+   * setting (or there is no current session), then gets the default.
+   * If the setting is javascript-true, and `ok` is given, then `ok(setting)`
+   * is called.
+   * If the setting is not javascript-true, and `no` is given, then
+   * `no()` is called.
+   * @param {string} key setting to get
+   * @param {function} ok called if the setting is javascript-true. The
+   * value is passed as parameter.
+   * @param {function} no called if the setting is not javascript-true
+   * @return {Promise<boolean>} resolves to the value of the setting
+   */
+  ifSetting(key, ok, no) {
+    return this.getSetting(key)
+    .then(val => {
+      if (val) ok(val); else if (no) no();
+      return val;
+    });
   }
 
   /**

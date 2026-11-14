@@ -1,6 +1,7 @@
 /* See README.md at the root of this distribution for copyright and
    license information */
 /* eslint-env mocha, node */
+/* global before, after, beforeEach, afterEach, describe, it */
 
 import { assert } from "chai";
 import { setupPlatform, setup$, getTestGame } from "../TestPlatform.js";
@@ -26,8 +27,8 @@ describe("browser/GameUIMixin", () => {
       Test = class extends GameUIMixin(UI) {
         getSetting(t) {
           switch (t) {
-          case "language": return "en";
-          case "tile_click": return false;
+          case "language": return Promise.resolve("en");
+          case "tile_click": return Promise.resolve(false);
           }
           assert.fail(t); return false;
         }

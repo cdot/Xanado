@@ -1,6 +1,7 @@
 /* See README.md at the root of this distribution for copyright and
    license information */
 /* eslint-env mocha */
+/* global before, after, beforeEach, afterEach, describe, it */
 
 import { assert } from "chai";
 import { setupPlatform } from "../TestPlatform.js";
@@ -23,7 +24,7 @@ describe("game/RobotFirstPlay", () => {
 
     let game = new Game({
       edition:"English_Scrabble",
-      dictionary:"Oxford_5000"
+      dictionary:"Testing"
     });
     return game.create()
     .then(() => game.onLoad(new MemoryDatabase()))
@@ -79,7 +80,7 @@ describe("game/RobotFirstPlay", () => {
   it("first play English WWF", () => {
     let bestPlay;
 
-    let game = new Game({edition:"English_WWF", dictionary:"Oxford_5000"});
+    let game = new Game({edition:"English_WWF", dictionary:"Testing"});
     return game.create()
     .then(() => game.onLoad(new MemoryDatabase()))
     .then(game => {

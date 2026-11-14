@@ -25,9 +25,11 @@ class AddRobotDialog extends Dialog {
           const $dic = this.$dlg.find('[name=dictionary]');
           dictionaries
           .forEach(d => $dic.append(`<option>${d}</option>`));
-          if (ui.getSetting('dictionary'))
-            $dic.val(ui.getSetting('dictionary'));
-          this.enableSubmit();
+          ui.getSetting('dictionary')
+          .then(dic => {
+            $dic.val(dic);
+            this.enableSubmit();
+          });
         })
       ]);
     });

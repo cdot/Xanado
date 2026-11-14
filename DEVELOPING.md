@@ -9,7 +9,7 @@ work for me because:
 
 - Their code is not public, and setting up your own server is not an option.
 - They are generally limited to a single version of the game.
-- Their (English) dictionaries are usually based on the standard American Scrabble Tournament dictionary, which is stuffed full of obscure words that only a dedicated aficionado would know. This makes their robot games inaccessible for casual players, as a computer player will beat them every time.
+- Their (English) dictionaries are usually based on the standard American Scrabble Tournament dictionary, which is stuffed full of obscure words that only a dedicated aficionado would know. This makes their robot games inaccessible for casual players, as a computer player will beat them to a pulp every time.
 - They plague you with tedious advertisements and in-app purchases.
 
 Enter [Hans Hübner's html-scrabble](https://github.com/hanshuebner/html-scrabble), which this is a fork of.
@@ -57,15 +57,14 @@ The repository has subdirectories as follows:
 * `src` has all the source code
     * `src/backend` has game code specific to the backend
 	* `src/browser` has shared browser-specific code
-    * `src/client` has the client user interface code for the
-      client-server version
     * `src/common` has generic code and interface specifications
 	* `src/design` is the Valett program
 	* `src/game` has basic game code shared between frontend and backend
 	* `src/i18n` has the translations
 	* `src/server` has the server code for the client-server version
-    * `src/standalone` has the interfaces that run entirely
-      in the browser
+    * `src/client` has the user interface code for the client-server version
+    * `src/standalone` has the user interface for code for the all-in-the
+      browser version
 * `test` has all the unit tests and fixtures
 
 # Flow of Control
@@ -213,6 +212,12 @@ directory.
 You can read the doc in a browser by opening `file:///..../doc/index.html`
 or, if the game server is running, by loading `http://localhost:9093/doc/index.html` (adjust URL to suit your install)
 
+## How the mixins work together
+- ClientUIMixin + GameUIMixin + UI superclasses ClientGameUI
+- ClientUIMixin + GamesUIMixin + UI superclasses ClientGamesUI
+- StandaloneUIMixin + GameUIMixin + UI superclasses StandaloneGameUI
+- StandaloneUIMixin + GamesUIMixin + UI superclasses StandaloneGamesUI
+
 # Ideas
 
 The github repository has a list of issues that need to be addressed, including
@@ -279,3 +284,4 @@ It would be nice to see a truly public server that anyone could sign in to and p
 - there are already a number of security features, such as simple XSS avoidance (thanks to @pkolano) and use of HTTPS, but it has some potential holes that might be exploited by an evil person. An audit is required.
 - would also have to address things like the size and performance of the database, and the performance of the robot.
 - the games interface would be unusable without some sort of grouping of users and/or games - for example, into "rooms".
+

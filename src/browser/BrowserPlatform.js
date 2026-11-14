@@ -9,6 +9,7 @@ import "jquery";
 import "jquery-ui";
 
 //import { Platform } from "../common/Platform.js";
+import { BrowserDatabase } from "./BrowserDatabase.js";
 
 /* c8 ignore start */
 
@@ -60,8 +61,12 @@ $.ajaxTransport("+binary", function (options, originalOptions, jqXHR) {
   };
 });
 
+// Local database
+let localDB;
+
 /**
- * Browser implementation of {@linkcode Platform}.
+ * Browser implementation of {@linkcode Platform}. This code is used by
+ * both the client and the standalone versions.
  * @implements Platform
  */
 class BrowserPlatform /*extends Platform*/ {
@@ -142,6 +147,26 @@ class BrowserPlatform /*extends Platform*/ {
     }
     return bits.join("/");
   }
+
+  /**
+   * @implements Platform
+   */
+  static putPersistentText(k, t) {
+    if (!localDB) {
+      localDB = new BrowserDatabase();
+    }
+    return localDB.set(k, t);
+  }
+
+  /**
+   * @implements Platform
+   */
+  static getPersistentText(k) {
+    if (!localDB) {
+      localDB = new BrowserDatabase();
+    }
+    return localDB.get(k);
+  } 
 }
 
 /* c8 ignore stop */

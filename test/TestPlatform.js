@@ -1,4 +1,4 @@
-/*Copyright (C) 2023 The Xanado Project https://github.com/cdot/Xanado
+/*Copyright (C) 2023-2026 The Xanado Project https://github.com/cdot/Xanado
   License MIT. See README.md at the root of this distribution for full copyright
   and license information. Author Crawford Currie http://c-dot.co.uk*/
 /* eslint-env browser,node */
@@ -30,7 +30,7 @@ function UNit() {};
 let Fs;
 
 /**
- * Function to set up Platform (and localStorage if needed).
+ * Function to set up Platform for tests
  * Call in before()
  * @return {Promise}
  */
@@ -48,18 +48,12 @@ function setupPlatform(){
   return Promise.all([
     Promise.all([
       import("fs"),
-      import("tmp-promise"),
-      import("node-localstorage")
+      import("fake-indexeddb")
     ])
     .then(mods => {
       Fs = mods[0].promises;
-      const tmp = mods[1].default;
-      const LocalStorage = mods[2].LocalStorage;
-      return tmp.dir()
-      .then(d => {
-        const ls = new LocalStorage(d.path);
-        global.localStorage = ls;
-      });
+      const IDBFactory = mods[1].IDBFactory;
+      global.indexedDB = new IDBFactory();
     }),
     import("../src/server/ServerPlatform.js")
     .then(mod => global.Platform = mod.ServerPlatform)
@@ -182,10 +176,8 @@ function getTestGame(name, Class) {
     const fileURLToPath = mods[1].fileURLToPath;
     const __dirname = Path.dirname(fileURLToPath(import.meta.url));
     const FileDatabase = mods[2].FileDatabase;
-    const db = new FileDatabase({
-      dir: `${__dirname}/data`, ext: "game"
-    });
-    return db.get(name)
+    const db = new FileDatabase(`${__dirname}/data`);
+    return db.get(`${name}.game`)
     // TODO: decode the packed game
     .then(data => CBOR.decode(data, Class.CLASSES))
     .then(game => game.onLoad(new MemoryDatabase()));

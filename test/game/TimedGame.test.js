@@ -1,6 +1,7 @@
 /* See README.md at the root of this distribution for copyright and
    license information */
 /* eslint-env mocha */
+/* global before, after, beforeEach, afterEach, describe, it */
 
 import { assert } from "chai";
 import { setupPlatform } from "../TestPlatform.js";
@@ -32,7 +33,7 @@ describe("game/TimedGame", function() {
 
     const game = new Game({
       edition:"Test",
-      dictionary:'Oxford_5000',
+      dictionary:'Testing',
       //_debug: console.debug,
       _noPlayerShuffle: true,
       timerType: Game.Timer.TURN,
@@ -107,7 +108,7 @@ describe("game/TimedGame", function() {
 
     const game = new Game({
       edition:"Test",
-      dictionary:'Oxford_5000',
+      dictionary:'Testing',
       //_debug: console.debug,
       _noPlayerShuffle: true,
       timerType: Game.Timer.GAME,

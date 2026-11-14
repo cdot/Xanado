@@ -146,7 +146,6 @@ class GameSetupDialog extends Dialog {
         const $el = $(el);
         const field = $el.attr("name");
         const val = (game ? game[field] : undefined);
-        // WHY? || ui.getSetting(field);
         if (el.tagName === "INPUT" && el.type === "checkbox")
           $el.prop("checked", val).checkboxradio("refresh");
         else if (el.tagName === "SELECT") {

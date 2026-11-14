@@ -1,6 +1,7 @@
 /* See README.md at the root of this distribution for copyright and
    license information */
 /* eslint-env mocha,node */
+/* global before, after, beforeEach, afterEach, describe, it */
 
 import { assert } from "chai";
 import { setupPlatform, getTestGame } from "../TestPlatform.js";
@@ -68,7 +69,7 @@ describe("game/Undo", () => {
   it("unswap", () => {
     const game = new Game({
       edition:"Test",
-      dictionary:"Oxford_5000",
+      dictionary:"Testing",
       //_debug: console.debug,
       _noPlayerShuffle: true,
       allowUndo: true
@@ -127,7 +128,7 @@ describe("game/Undo", () => {
 
     const game = new Game({
       edition:"Test",
-      dictionary:"Oxford_5000",
+      dictionary:"Testing",
       //_debug: console.debug,
       _noPlayerShuffle: true,
       allowUndo: true
@@ -193,7 +194,7 @@ describe("game/Undo", () => {
 
     const game = new Game({
       edition:"Test",
-      dictionary:"Oxford_5000",
+      dictionary:"Testing",
       //_debug: console.debug,
       _noPlayerShuffle: true,
       allowUndo: true
@@ -241,7 +242,7 @@ describe("game/Undo", () => {
   it("untakeBack", () => {
     const game = new Game({
       edition:"Test",
-      dictionary:"Oxford_5000",
+      dictionary:"Testing",
       //_debug: console.debug,
       _noPlayerShuffle: true,
       allowUndo: true
@@ -327,7 +328,7 @@ describe("game/Undo", () => {
     // more tests are in Challenges.ut
     const game = new Game({
       edition:"Test",
-      dictionary:"Oxford_5000",
+      dictionary:"Testing",
       //_debug: console.debug,
       _noPlayerShuffle: true,
       allowUndo: true
@@ -367,7 +368,7 @@ describe("game/Undo", () => {
 
     const game = new Game({
       edition:"Test",
-      dictionary:"Oxford_5000",
+      dictionary:"Testing",
       //_debug: console.debug,
       _noPlayerShuffle: true,
       allowUndo: true

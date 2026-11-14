@@ -1,8 +1,7 @@
 /* See README.md at the root of this distribution for copyright and
    license information */
 /* eslint-env mocha,node */
-"use strict";
-
+/* global before, after, beforeEach, afterEach, describe, it */
 import { assert } from "chai";
 import { setupPlatform } from "../TestPlatform.js";
 import { CBOR } from "../../src/game/CBOR.js";
@@ -24,7 +23,7 @@ describe("game/Game", () => {
   it("construct, sendable, fromSimple", () => {
     const p = {
       edition:"English_Scrabble",
-      dictionary:"Oxford_5000",
+      dictionary:"Testing",
       timerType: Game.Timer.GAME,
       timeAllowed: 60,
       timePenalty: 100,
@@ -103,7 +102,7 @@ describe("game/Game", () => {
     const p = {
       //_debug: console.debug,
       edition:"English_Scrabble",
-      dictionary:"Oxford_5000",
+      dictionary:"Testing",
       timerType: Game.Timer.TURN,
       timeAllowed: 999,
       predictScore: false,
@@ -242,7 +241,7 @@ describe("game/Game", () => {
     const p = {
       //_debug: console.debug,
       edition:"English_Scrabble",
-      dictionary:"Oxford_5000",
+      dictionary:"Testing",
       timerType: Game.Timer.TURN,
       timeAllowed: 999,
       predictScore: false,
@@ -291,7 +290,7 @@ describe("game/Game", () => {
   it("CBOR", () => {
     const p = {
       edition:"English_Scrabble",
-      dictionary:"Oxford_5000",
+      dictionary:"Testing",
       timerType: Game.Timer.GAME,
       timeAllowed: 60,
       timePenalty: 100,
@@ -312,7 +311,7 @@ describe("game/Game", () => {
   it("pack", () => {
     const p = {
       edition:"English_Scrabble",
-      dictionary:"Oxford_5000",
+      dictionary:"Testing",
       timerType: Game.Timer.GAME,
       timeAllowed: 60,
       timePenalty: 100,
@@ -397,7 +396,7 @@ describe("game/Game", () => {
 
       assert.equal(p.b, '(225)'); // blank board
       assert.equal(p.c, 3);
-      assert.equal(p.d, "Oxford_5000");
+      assert.equal(p.d, "Testing");
       assert.equal(p.e, "English_Scrabble");
       assert(p.g);
       assert(p.i);
@@ -426,7 +425,7 @@ describe("game/Game", () => {
       b: '(225)',
       c: 3,
       o: 5,
-      d: 'Oxford_5000',
+      d: 'Testing',
       e: 'English_Scrabble',
       g: true,
       i: true,
@@ -491,7 +490,7 @@ describe("game/Game", () => {
     .then(game => {
       //console.log(game);
       assert.equal(game.challengePenalty, Game.Penalty.PER_WORD);
-      assert.equal(game.dictionary, "Oxford_5000");
+      assert.equal(game.dictionary, "Testing");
       assert.equal(game.edition, "English_Scrabble");
       assert(game.allowTakeBack);
       assert(game.predictScore);

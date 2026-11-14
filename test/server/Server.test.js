@@ -1,7 +1,8 @@
 /* See README.md at the root of this distribution for copyright and
    license information */
 /* eslint-env mocha,node */
-
+/* global before, after, beforeEach, afterEach, describe, it */
+/* global Platform */
 import chai from "chai";
 const assert = chai.assert;
 import http from "chai-http";
@@ -27,7 +28,7 @@ describe("server/Server.js", () => {
     },
     game_defaults: {
       edition: "Test",
-      dictionary: "Oxford_5000",
+      dictionary: "Testing",
       allowTakeBack: true,
       allowUndo: false,
       challengePenalty: "Miss next turn",
@@ -161,7 +162,7 @@ describe("server/Server.js", () => {
       .set('Cookie', cookie)
       .send({
         edition: "English_Scrabble",
-        dictionary:"Oxford_5000"
+        dictionary:"Testing"
       });
     })
     .then(res => {
@@ -213,6 +214,7 @@ describe("server/Server.js", () => {
     .get("/dictionaries")
     .then(res => {
       assert(res.body.indexOf('British_English') >= 0);
+      assert(res.body.indexOf('Testing') >= 0);
       assert(res.body.indexOf('CSW2021_English') >= 0);
       assert.equal(res.status, 200);
     });
@@ -247,7 +249,7 @@ describe("server/Server.js", () => {
       .set('Cookie', cookie)
       .send({
         edition: "English_Scrabble",
-        dictionary:"Oxford_5000"
+        dictionary:"Testing"
       });
     })
     .then(res => {
@@ -291,11 +293,11 @@ describe("server/Server.js", () => {
         switch (data.text) {
         case "log-word-added":
           assert.deepEqual(data.args, [
-            "test_user", "FROBNOZZ", "Oxford_5000" ]);
+            "test_user", "FROBNOZZ", "Testing" ]);
           return;
 
         case "nfy-already-there":
-          assert.deepEqual(data.args, [ "ABSTRACT", "Oxford_5000" ]);
+          assert.deepEqual(data.args, [ "ABSTRACT", "Testing" ]);
           return;
 
         case "_hint_":
@@ -338,7 +340,7 @@ describe("server/Server.js", () => {
       .set('Cookie', cookie)
       .send({
         edition: "English_Scrabble",
-        dictionary:"Oxford_5000"
+        dictionary:"Testing"
       });
     })
     .then(res => {

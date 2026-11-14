@@ -216,12 +216,10 @@ const ClientUIMixin = superclass => class extends superclass {
     // Custom UI event for joining a game
     $(document).on(UIEvents.JOIN_GAME, (event, key) => {
       $.post(`/join/${key}`)
-      .then(url => {
-        if (this.getSetting("one_window"))
-          location.replace(url);
-        else
-          window.open(url, "_blank");
-      })
+      .then(url => this.ifSetting(
+        "one_window",
+        () => location.replace(url),
+        () => window.open(url, "_blank")))
       .catch(e => this.alert(e, $.i18n("failed", $.i18n("btn-open-game"))));
     });
   }
@@ -362,15 +360,14 @@ const ClientUIMixin = superclass => class extends superclass {
    * @instance
    * @memberof client/ClientUIMixin
    * @param {string} key setting to retrieve
-   * @return {string|number|boolean} setting value
+   * @return {Promise<string|number|boolean>} setting value
    */
   getSetting(key) {
     if (this.session && this.session.settings
             && typeof this.session.settings[key] !== "undefined")
-      return this.session.settings[key];
-    else {
-      return (this.defaults.user[key] || this.defaults.game[key]);
-    }
+      return Promise.resolve(this.session.settings[key]);
+
+    return Promise.resolve(this.defaults.user[key] || this.defaults.game[key]);
   }
 
   /**

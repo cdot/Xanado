@@ -125,8 +125,7 @@ class GameDialog extends Dialog {
             && ((game.maxPlayers || 0) === 0
                 || game.getPlayers().length < game.maxPlayers))
           $join.show().button("option", { label: $.i18n("btn-join") });
-        if (this.options.ui.getSetting("canEmail"))
-          $invite.show();
+        this.options.ui.ifSetting("canEmail", () => $invite.show());
         if (!game.getPlayers().find(p => p.isRobot))
           $robot.show();
       } else {

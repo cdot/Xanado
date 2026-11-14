@@ -744,17 +744,19 @@ const CommandsMixin = superclass => class extends superclass {
    * @memberof game/Commands
    * @param {Player} player player adding the word
    * @param {string} word word to add
+   * @return {Promise<tring>} resolve to the word added, or undefined if
+   * it wasn't added
    */
   allow(player, word) {
     word = word.toUpperCase();
 
-    // Issue #217: filter proposed word against tile set
-    this.promiseEdition()
+    return this.promiseEdition()
     .then(edo => {
+      // Filter proposed word against tile set
       const allowed = edo.alphabet.join("");
       word = word.split("").filter(c => allowed.includes(c)).join("");
 
-      this.promiseDictionary()
+      return this.promiseDictionary()
       .then(dict => {
         if (dict.addWord(word)) {
           this.notifyAll(
@@ -766,6 +768,7 @@ const CommandsMixin = superclass => class extends superclass {
                 player.name, word, dict.name
               ]
             });
+          return word;
         } else {
           this.notifyPlayer(
             player,
@@ -774,6 +777,7 @@ const CommandsMixin = superclass => class extends superclass {
               text: /*i18n*/"nfy-already-there",
               args: [ word, dict.name ]
             });
+          return undefined;
         }
       });
     });

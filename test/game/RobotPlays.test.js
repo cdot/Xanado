@@ -1,9 +1,11 @@
 /* See README.md at the root of this distribution for copyright and
    license information */
 /* eslint-env mocha */
+/* global before, after, beforeEach, afterEach, describe, it */
 
 import { assert } from "chai";
-/* global Platform */ import { setupPlatform } from "../TestPlatform.js";
+/* global Platform */
+import { setupPlatform } from "../TestPlatform.js";
 
 import { MemoryDatabase } from "../../test/MemoryDatabase.js";
 import { stringify } from "../../src/common/Utils.js";
@@ -28,7 +30,7 @@ describe("game/RobotPlays", () => {
   it("robot to play when ready", () => {
     const game = new Game({
       edition: "Test",
-      dictionary: "Oxford_5000",
+      dictionary: "Testing",
       //_debug: console.debug,
       _noPlayerShuffle: true
     });
@@ -60,7 +62,7 @@ describe("game/RobotPlays", () => {
   it("robot cannot play first", () => {
     const game = new Game({
       edition: "Test",
-      dictionary: "Oxford_5000",
+      dictionary: "Testing",
       //_debug: console.debug,
       _noPlayerShuffle: true
     });
@@ -109,7 +111,7 @@ describe("game/RobotPlays", () => {
       //_debug: console.debug,
       _noPlayerShuffle: true,
       edition:"English_Scrabble",
-      dictionary:"Oxford_5000"
+      dictionary:"Testing"
     });
     const robot = new Player({
       name: "Robot 1", key:"robot", isRobot: true}, Game.CLASSES);
@@ -170,7 +172,7 @@ describe("game/RobotPlays", () => {
   it("robot play second", () => {
     const game = new Game({
       edition:"English_Scrabble",
-      dictionary:"Oxford_5000",
+      dictionary:"Testing",
       //_debug: console.debug,
       _noPlayerShuffle: true
     });
@@ -253,7 +255,7 @@ describe("game/RobotPlays", () => {
     const game =  new Game({
       //_debug: console.debug,
       edition:"Test",
-      dictionary:"Oxford_5000",
+      dictionary:"Testing",
       _noPlayerShuffle: true
     });
     const human = new Player({
@@ -328,7 +330,7 @@ describe("game/RobotPlays", () => {
     const game = new Game({
       //_debug: console.debug,
       edition: "Test",
-      dictionary: "Oxford_5000",
+      dictionary: "Testing",
       _noPlayerShuffle: true
     });
 

@@ -7,7 +7,7 @@ const assert = chai.assert;
 import http from "chai-http";
 chai.use(http);
 import { ServerPlatform } from "../../src/server/ServerPlatform.js";
-/* global Platform */
+/* global Platform, describe, it, beforeEach */
 global.Platform = ServerPlatform;
 import tmp from "tmp-promise";
 import sparseEqual from "../sparseEqual.js";
@@ -27,7 +27,7 @@ describe("server/UserManager", () => {
     },
     game_defaults: {
       edition: "Test",
-      dictionary: "Oxford_5000",
+      dictionary: "Testing",
       allowTakeBack: true,
       allowUndo: false,
       challengePenalty: "Miss next turn",
