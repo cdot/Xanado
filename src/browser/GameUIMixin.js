@@ -13,7 +13,6 @@ import "jquery-ui";
 import "./icon_button.js";
 
 import { stringify, formatTimeInterval } from "../common/Utils.js";
-import { loadDictionary } from "../game/loadDictionary.js";
 import { Game } from "../game/Game.js";
 import { Commands } from "../game/Commands.js";
 import { Turn } from "../game/Turn.js";

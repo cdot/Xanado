@@ -2,12 +2,12 @@
   License MIT. See README.md at the root of this distribution for full copyright
   and license information. Author Crawford Currie http://c-dot.co.uk*/
 
-/* global Platform, document, URL */
+/* global Platform, document, URL, window */
 
 /* eslint-disable */
 // eslint (or more likely the import plugin) complains:
 /* eslint-enable */
-/* global Worker, assert */
+/* global Worker */
 
 import { BackendGame } from "./BackendGame.js";
 import { CBOR } from "../game/CBOR.js";
@@ -35,7 +35,6 @@ function findBestPlay(game, letters, listener, dictionary) {
       /* webpackChunkName: "web-worker" */
       "web-worker")
     .then(mod => mod.default);
-    
   } else {
     // browser, NodeWorker not required
     initialise = Promise.resolve(undefined);

@@ -95,7 +95,7 @@ function loadDictionary(name) {
               .filter(word => word && word.length > 0);
         words.forEach(w => dict._addWord(w));
       })
-      .catch(e => {});
+      .catch(() => {});
     }
   })
   .then(() => {

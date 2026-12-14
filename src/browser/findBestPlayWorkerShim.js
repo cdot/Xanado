@@ -10,7 +10,7 @@
  * IMPORTANT! This code runs inside the Web Worker!
  */
 
-/* global importScripts, importShim */
+/* global importScripts, importShim, self */
 /* global addEventListener, removeEventListener, postMessage */
 
 // shim to support importmap, used from findBestPlayController.js

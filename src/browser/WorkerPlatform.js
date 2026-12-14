@@ -111,7 +111,7 @@ export class WorkerPlatform /*extends Platform*/ {
       localDB = new BrowserDatabase();
     }
     return localDB.get(k);
-  } 
+  }
 }
 
 /* c8 ignore stop */

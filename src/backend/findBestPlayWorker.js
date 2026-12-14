@@ -11,9 +11,7 @@ import { findBestPlay } from "../game/findBestPlay.js";
 
 // IMPORTANT! This code runs inside the Web Worker!
 
-let inWorker = false;
 if (typeof window === "undefined") {
-  inWorker = true;
   // hack! map WorkerGlobalScope to window, see https://github.com/webpack/webpack/issues/6642
   self.window = self;
 }

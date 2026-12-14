@@ -2,11 +2,10 @@
   License MIT. See README.md at the root of this distribution for full copyright
   and license information. Author Crawford Currie http://c-dot.co.uk*/
 
-/* global assert */
+/* global Buffer */
 
 import { Database } from "../common/Database.js";
 import { promises as Fs } from "fs";
-import path from "path";
 
 /**
  * Simple file database implementing {@linkcode Database} for use
@@ -183,7 +182,7 @@ class FileDatabase extends Database {
   rm(key) {
     return this.filename(key)
     .then(filename => Fs.unlink(filename))
-    .catch (error => undefined)
+    .catch (() => undefined)
     .then(() => undefined);
   }
 }
