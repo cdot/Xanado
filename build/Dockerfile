@@ -9,7 +9,7 @@ FROM node:22-alpine AS builder
 WORKDIR /xanado
 RUN apk update && apk add git
 COPY package*.json ./
-RUN npm ci || cat /root/.npm/_logs/*.log
+RUN npm ci
 COPY audio audio
 COPY bin bin
 COPY css css
