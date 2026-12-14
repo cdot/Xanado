@@ -11,6 +11,7 @@ on:
 
 # Sets permissions of the GITHUB_TOKEN to allow deployment to GitHub Pages
 permissions:
+  actions: read
   contents: read
   pages: write
   id-token: write
@@ -34,7 +35,7 @@ jobs:
         uses: actions/setup-node@v6
         with:
           node-version: 22
-      - run: npm install
+      - run: npm ci
       - run: npm run build
 
       - name: Setup Github pages
