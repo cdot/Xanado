@@ -3,7 +3,10 @@
 /* eslint-env mocha, node */
 /* global before, after, beforeEach, afterEach, describe, it */
 
-/* global Platform */
+/* global Platform, $ */
+import Path from "path";
+import { fileURLToPath } from 'url';
+const __dirname = Path.dirname(fileURLToPath(import.meta.url));
 
 import { assert } from "chai";
 import { setupPlatform, setup$, setupI18n, StubServer, getTestGame } from "../TestPlatform.js";
@@ -65,7 +68,10 @@ describe("client/ClientGameUI", () => {
     .then(mod => ClientGameUI = mod.ClientGameUI)
     .then(() => {
       keep.location = global.location;
-      global.location = { href: "here", hash: "" };
+      global.location = {
+        // this must be a valid url to prevent jquery-ui xhr.abort errors
+        href: `file://${__dirname}/../html/client_game.html`,
+        hash: "" };
     }));
 
   after(() => {

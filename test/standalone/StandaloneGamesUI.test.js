@@ -1,8 +1,14 @@
 /* See README.md at the root of this distribution for copyright and
    license information */
 /* eslint-env mocha, node */
-/* global Platform, before, after, describe, it */
+import Path from "path";
+import { fileURLToPath } from 'url';
+const __dirname = Path.dirname(fileURLToPath(import.meta.url));
+
+/* global before, after, describe, it */
 import { assert } from "chai";
+
+/* global Platform, $ */
 import { setupPlatform, setup$, setupI18n } from "../TestPlatform.js";
 import { Game } from "../../src/game/Game.js";
 import { Player } from "../../src/game/Player.js";
@@ -28,7 +34,8 @@ describe("standalone/StandaloneGamesUI", () => {
       window.open = () => {};
       keep.location = global.location;
       global.location = {
-        href: "here",
+        // this must be a valid url to prevent jquery-ui xhr.abort errors
+        href: `file://${__dirname}/../html/standalone_games.html`,
         hash: "",
         replace: hr => location.href = hr
       };

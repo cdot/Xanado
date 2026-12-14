@@ -1,6 +1,9 @@
 /* See README.md at the root of this distribution for copyright and
    license information */
 /* eslint-env mocha, node */
+import Path from "path";
+import { fileURLToPath } from 'url';
+const __dirname = Path.dirname(fileURLToPath(import.meta.url));
 
 import { assert } from "chai";
 import { setupPlatform, setup$, setupI18n, StubServer } from "../TestPlatform.js";
@@ -30,7 +33,8 @@ describe("standalone/StandaloneUIMixin", () => {
       window.open = () => {};
       keep.location = global.location;
       global.location = {
-        href: "here",
+        // this must be a valid url to prevent jquery-ui xhr.abort errors
+        href: `file://${__dirname}/../html/standalone_game.html`,
         hash: "",
         replace: hr => location.href = hr
       };

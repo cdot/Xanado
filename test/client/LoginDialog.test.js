@@ -1,8 +1,11 @@
 /* See README.md at the root of this distribution for copyright and
    license information */
 /* eslint-env mocha, node */
-
-/* global Platform */
+/* global describe, it, before, beforeEach */
+/* global Platform, $ */
+import Path from "path";
+import { fileURLToPath } from 'url';
+const __dirname = Path.dirname(fileURLToPath(import.meta.url));
 
 import { assert } from "chai";
 import { setupPlatform, setup$, setupI18n,
@@ -24,7 +27,9 @@ describe("client/LoginDialog", () => {
 
   it ("dialog", () => {
     global.location = {
-      href: "html/test.html", hash: "#signin-tab" };
+      // this must be a valid url to prevent jquery-ui xhr.abort errors
+      href: `file://${__dirname}/../html/test.html`,
+      hash: "#signin-tab" };
     const server = new StubServer({
       "/oauth2-providers": Promise.resolve([ { name: "google" }])
     });

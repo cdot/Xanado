@@ -2,9 +2,12 @@
    license information */
 /* eslint-env mocha, node */
 /* global before, after, beforeEach, afterEach, describe, it */
-/* global Platform, server */
+/* global Platform, server, $ */
 
 import { promises as Fs } from "fs";
+import Path from "path";
+import { fileURLToPath } from 'url';
+const __dirname = Path.dirname(fileURLToPath(import.meta.url));
 
 import { assert } from "chai";
 import { setupPlatform, setup$, setupI18n,
@@ -62,7 +65,11 @@ describe("client/ClientGamesUI", () => {
       keep.open = window.open;
       window.open = () => {};
       keep.location = global.location;
-      global.location = { href: "here", hash: "" };
+      global.location = {
+        // this must be a valid url to prevent jquery-ui xhr.abort errors
+        href: `file://${__dirname}/../html/client_games.html`,
+        hash: ""
+      };
       for (const key of Object.keys(UIEvents))
         $(document).off(key);
     }));

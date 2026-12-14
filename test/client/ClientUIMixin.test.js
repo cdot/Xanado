@@ -58,6 +58,7 @@ describe("client/ClientUIMixin", () => {
       window.open = () => {};
       keep.location = global.location;
       global.location = {
+        // this must be a valid url to prevent jquery-ui xhr.abort errors
         href: "?game=finished_game",
         hash: "",
         replace: hr => location.href = hr

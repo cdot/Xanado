@@ -218,6 +218,13 @@ class StubServer {
 
     assert($.ajax);
     assert.equal(jQuery.ajax, $.ajax);
+    // Danger, Will Robinson!
+    // This assumes that $.ajax is being used to retrieve a file - which
+    // most of the time, it is. However $.ajax is also used in jquery-ui
+    // to get files that describe panels. We don't do this - panels are all
+    // inline - but the test for a local panel in jquery-ui is clumsy and
+    // this can result in an XHR with no abort. It's fixed by ensuring that
+    // the _isLocal test in jquery-ui always returns true.
     $.ajax = (args) => {
       if (/^file:/.test(args.url)) {
         args.url = args.url.replace("file://", "");
