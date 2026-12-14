@@ -38,7 +38,7 @@ jobs:
         uses: actions/setup-node@v6
         with:
           node-version: 22
-      - run: npm install
+      - run: npm ci
       - run: npm run build
 
       # Log in to the Container registry registry using the account
