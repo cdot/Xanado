@@ -37,8 +37,7 @@ browsers tested so far. Oldest tested versions are:
 
 If you want to play the single-player version against the computer, then all
 you have to do is to visit a server where it has been installed.
-Nothing is saved back to the server. Games are saved in the `localStorage`
-area in your browser which has a limited size, so don't get too carried away!
+Nothing is saved back to the server. Games are saved in your browser local storage.
 
 You can try it [here](https://cdot.github.io/Xanado/dist/standalone_games.html).
 

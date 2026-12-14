@@ -27,7 +27,7 @@ let localDB;
  * Web Worker implementation of {@linkcode Platform}.
  * @implements Platform
  */
-class WorkerPlatform /*extends Platform*/ {
+export class WorkerPlatform /*extends Platform*/ {
 
   /**
    * @implements Platform
@@ -116,4 +116,3 @@ class WorkerPlatform /*extends Platform*/ {
 
 /* c8 ignore stop */
 
-export { WorkerPlatform }

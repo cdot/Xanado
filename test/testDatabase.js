@@ -1,5 +1,5 @@
 import { strict as assert } from "node:assert";
-//import { describe, it, beforeEach, afterEach } from "mocha";
+/* global describe, it, beforeEach, afterEach, before, after */
 
 /**
  * Run the standard Database interface tests against an implementation.
